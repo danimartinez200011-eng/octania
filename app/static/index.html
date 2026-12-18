@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OctanIA · el precio de la gasolina, mañana y en dos semanas</title>
+<meta name="description" content="Previsión del precio de la gasolina y el diésel en España, gasolinera por gasolinera, con datos oficiales del Ministerio, Brent y euro-dólar en vivo y prensa del día." />
+<meta name="theme-color" content="#f2ebdd" />
+<meta property="og:title" content="OctanIA · gasolina y diésel previstos" />
+<meta property="og:description" content="Precio previsto por gasolinera y comunidad autónoma. Gratis, sin registro y con acierto medido." />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="OctanIA" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/vendor/leaflet.css" />
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("octania-theme");
+    if (t === "dark" || (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.dataset.theme = "dark";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<noscript><p class="noscript">OctanIA necesita JavaScript para calcular y mostrar la previsión.</p></noscript>
+
+<header class="masthead">
+  <div class="mast-left">
+    <p class="kicker">Boletín diario del carburante</p>
+    <h1>Octan<span class="thin">IA</span></h1>
+    <p class="deck">El precio de la gasolina y el diésel en España, previsto con los datos
+      oficiales del Ministerio, el crudo Brent y euro-dólar en vivo y la prensa del día.
+      Mañana, pasado y hasta dos semanas.</p>
+    <p class="advertencia" role="note"><strong>Estimación, no una seguridad del 100 %.</strong>
+      Los precios mostrados son una previsión con margen de error. No es asesoramiento
+      financiero y no garantiza el precio de ninguna gasolinera.</p>
+  </div>
+  <div class="mast-right">
+    <p class="datestamp" id="asof">cargando…</p>
+    <div class="mast-actions">
+      <button id="refresh" class="stamp" type="button">Actualizar datos</button>
+      <button id="installBtn" class="theme-toggle" type="button" hidden>
+        <span class="theme-icon" aria-hidden="true">↓</span><span>Instalar app</span>
+      </button>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Activar modo noche" aria-pressed="false">
+        <span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Noche</span>
+      </button>
+    </div>
+    <p class="edition">Edición gratuita · sin registro · datos en vivo</p>
+  </div>
+</header>
+
+<section class="tape" aria-label="Mercado en vivo">
+  <div class="tape-inner" id="ticker">
+    <span class="tape-live"><i class="live-dot" aria-hidden="true"></i>EN VIVO</span>
+    <span class="tape-item">Cargando mercado…</span>
+  </div>
+</section>
+
+<section class="statusbar" aria-label="Estado de los datos">
+  <div class="statusbar-inner" id="statusBar" aria-live="polite">
+    <span class="status-chip"><i class="status-dot" aria-hidden="true"></i><b>Datos</b> cargando estado…</span>
+  </div>
+</section>
+
+<nav class="controls" aria-label="Filtros">
+  <div class="tabs" id="fuelTabs" role="tablist"></div>
+  <label class="select">
+    <span>Zona</span>
+    <select id="scope"></select>
+  </label>
+</nav>
+
+<section class="lead">
+  <div class="price-block">
+    <span class="label">Precio medio hoy</span>
+    <div class="big" id="current">—</div>
+    <span class="sub" id="currentSub">euros por litro · media de gasolineras</span>
+  </div>
+
+  <div class="forecast-block">
+    <span class="label" id="f14label">En 14 días</span>
+    <div class="big" id="pred14">—</div>
+    <div class="delta" id="delta14">—</div>
+    <span class="sub" id="band14"></span>
+    <div class="horizons" id="horizons" role="group" aria-label="Plazo de la previsión"></div>
+  </div>
+
+  <aside class="reco" id="recoCard">
+    <span class="label">¿Repostar ahora?</span>
+    <div class="reco-title" id="recoLabel">—</div>
+    <p class="reco-text" id="recoText"></p>
+  </aside>
+</section>
+
+<section class="block">
+  <h2><span class="num">01</span>Serie y previsión</h2>
+  <div class="charthead">
+    <div class="legend">
+      <span><i class="dot hist"></i>Precio real</span>
+      <span><i class="dot fore"></i>Previsión</span>
+      <span><i class="dot band"></i>Banda del 90 %</span>
+    </div>
+  </div>
+  <div id="chart" class="chart"></div>
+  <p class="hint">La banda es el rango donde el precio real cayó 9 de cada 10 veces
+    durante la validación. Los números de abajo salen de ese mismo ejercicio.</p>
+</section>
+
+<section class="block">
+  <h2><span class="num">02</span>Previsión por plazo</h2>
+  <div class="tablewrap">
+    <table class="plazos">
+      <thead>
+        <tr>
+          <th>Plazo</th><th>Fecha</th><th>Precio previsto</th><th>Cambio</th>
+          <th>Banda del 90 %</th><th>Error medio</th><th>Dirección (listón)</th>
+        </tr>
+      </thead>
+      <tbody id="plazos"></tbody>
+    </table>
+  </div>
+  <p class="hint">Pulsa una fila para llevar ese plazo a la cabecera y al gráfico.</p>
+</section>
+
+<section class="block" id="gasolinerasBlock">
+  <h2><span class="num">03</span>Mapa y gasolineras de la zona</h2>
+  <div class="stations-head">
+    <p class="stations-meta" id="stationsMeta">Elige una comunidad autónoma o una provincia.</p>
+    <label class="search">
+      <span>Buscar</span>
+      <input id="stationSearch" type="search" placeholder="Municipio, rótulo, dirección o código postal" />
+    </label>
+    <label class="select sortsel">
+      <span>Orden</span>
+      <select id="stationSort">
+        <option value="price">Más barata primero</option>
+        <option value="pred">Precio esperado (más barato)</option>
+        <option value="drop">Mayor bajada esperada</option>
+        <option value="pdown">Mayor probabilidad de bajada</option>
+        <option value="pup">Mayor probabilidad de subida</option>
+        <option value="localidad">Municipio (A–Z)</option>
+        <option value="rotulo">Rótulo (A–Z)</option>
+      </select>
+    </label>
+    <label class="check"><input id="only24h" type="checkbox" /><span>Abiertas 24 h</span></label>
+  </div>
+  <div class="map-panel" id="mapPanel" hidden>
+    <div class="map-head">
+      <h3>Mapa de gasolineras</h3>
+      <div class="map-actions">
+        <button id="nearMe" class="morebtn" type="button">Gasolineras cerca de mí</button>
+      </div>
+    </div>
+    <p class="hint" id="mapHint">Toca un punto para ver el precio y abrir la ficha de esa gasolinera.</p>
+    <div id="map" class="map" role="application" aria-label="Mapa de gasolineras" hidden></div>
+    <div class="map-legend" id="mapLegend" hidden>
+      <span><i style="background:#1d8a5f"></i>Más barata</span>
+      <span><i style="background:#c98a12"></i>Precio medio</span>
+      <span><i style="background:#c03a1e"></i>Más cara</span>
+      <span><i class="you"></i>Tu ubicación</span>
+    </div>
+    <div class="nearby" id="nearbyBox" hidden>
+      <div class="nearby-head">
+        <h4 id="nearbyTitle">Gasolineras cerca de ti</h4>
+        <button id="nearbyReset" class="morebtn small" type="button">Volver a la zona</button>
+      </div>
+      <p class="hint" id="nearbyHint"></p>
+      <div class="tablewrap">
+        <table class="plazos nearby-table">
+          <thead>
+            <tr><th>Gasolinera</th><th>Distancia</th><th>Precio hoy</th><th>Precio esperado</th><th>Baja / igual / sube</th></tr>
+          </thead>
+          <tbody id="nearbyRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="zone-facts" id="zoneFacts" hidden></div>
+  <div class="tablewrap">
+    <table class="plazos stations" id="stationsTable" hidden>
+      <thead>
+        <tr>
+          <th>Gasolinera</th><th>Municipio</th><th>Precio hoy</th>
+          <th id="predHead">Precio esperado</th><th>Cambio esperado</th>
+          <th title="Probabilidad estimada de que el precio baje, se quede igual o suba">Prob. baja / igual / sube</th>
+        </tr>
+      </thead>
+      <tbody id="stations"></tbody>
+    </table>
+    <table class="plazos regions" id="regionsTable" hidden>
+      <thead>
+        <tr>
+          <th>Comunidad autónoma</th><th>Precio medio hoy</th><th>Más barata</th>
+          <th>Más cara</th><th>Gasolineras</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="regions"></tbody>
+    </table>
+  </div>
+  <div class="stations-foot">
+    <p class="hint" id="stationsHint"></p>
+    <button id="moreStations" class="morebtn" type="button" hidden>Ver más gasolineras</button>
+  </div>
+</section>
+
+<section class="block band-grid">
+  <div class="col">
+    <h2><span class="num">04</span>Acierto medido</h2>
+    <h3 id="statsTitle">Acierto medido</h3>
+    <div class="stats" id="stats"></div>
+    <p class="hint" id="gateHint">Validación caminante: cada predicción se hizo solo con datos
+      anteriores a su fecha.</p>
+    <p class="hint" id="definitionHint"><strong>Acierto verificado:</strong> % de días en que el
+      precio real quedó a ±0,02 €/L de la previsión, medido fuera de muestra. No es el
+      precio exacto de una gasolinera.</p>
+    <div class="live-learn" id="liveLearn"></div>
+  </div>
+  <div class="col">
+    <h2><span class="num">05</span>Qué mueve la previsión</h2>
+    <ul class="drivers" id="drivers"></ul>
+    <p class="hint">Peso de cada variable en el valor de hoy.</p>
+  </div>
+  <div class="col">
+    <h2><span class="num">06</span>Prensa y mercado en vivo</h2>
+    <div class="signal" id="signal"></div>
+    <div class="meter"><div id="meterFill"></div></div>
+    <p class="hint" id="newsHint"></p>
+    <div class="market-grid" id="marketBox"></div>
+    <p class="live-updated" id="liveUpdated"></p>
+  </div>
+</section>
+
+<section class="block">
+      <h2><span class="num">07</span>Titulares que ha leído el modelo</h2>
+    <p class="hint" id="newsSourceLine"></p>
+    <ul class="news" id="news"></ul>
+</section>
+
+<section class="block ficha">
+  <h2><span class="num">08</span>Ficha del modelo</h2>
+  <div class="ficha-grid">
+    <div>
+      <h3>Cómo está hecho</h3>
+      <p>Regresión ridge sobre 38 variables: precio y su impulso, Brent, euro-dólar,
+        margen frente al crudo, volatilidad, festivos y calendario. El laboratorio
+        prueba 600 configuraciones por combustible y plazo y elige la que gana en
+        validación. La previsión mezcla cuatro modelos (cambio, nivel, robusto y
+        reciente) con la deriva de las últimas cuatro semanas. Después se mezcla
+        otra vez con el precio de hoy, con un peso que también sale de esa
+        validación.</p>
+      <h3>Las 19 comunidades y sus gasolineras</h3>
+      <p>Cada comunidad autónoma tiene su propia serie de precios y su propio
+        modelo, con la misma validación. Dentro de cada comunidad se puede bajar
+        hasta la provincia. La tabla y el mapa de gasolineras usan el volcado oficial del
+        Ministerio: más de 11.500 estaciones con su precio de hoy y su ubicación.</p>
+      <h3>Una previsión por gasolinera (LightGBM, 366 días)</h3>
+      <p>Cada estación tiene su propio <b>precio esperado</b> (media ponderada por
+        las probabilidades de baja/igual/sube y el tamaño medio real de cada cambio),
+        su <b>precio más probable</b> y sus probabilidades de que el precio
+        <b>baje</b>, <b>se quede igual</b> o <b>suba</b>. La ficha enseña además
+        los tres casos posibles con su probabilidad y su precio: si baja, si se
+        queda igual y si sube. El modelo de árboles usa 162 variables calculadas
+        solo con datos conocidos hasta ese día: su hueco con la provincia, la
+        comunidad, España, sus vecinas (menos de 5 km), las low-cost cercanas y su
+        marca; cambios propios y de su zona a 1, 2, 3, 4, 5, 7, 10, 14, 21, 28 y 60
+        días; días sin cambiar el precio, días desde la última subida y bajada,
+        frecuencia, tamaño y dirección de sus cambios; volatilidad, recorrido y
+        posición en su recorrido de 60 días; proporción de subidas; margen frente
+        al crudo y su cambio; Brent y euro-dólar a varios plazos y su volatilidad;
+        calendario, fin de mes, verano, Navidad y festivos; posición de su precio en
+        su provincia, comunidad y España; cambios de su marca; y una previsión
+        nacional como ancla con su pendiente. Se entrenó con 366 volcados diarios del Ministerio (11.633
+        estaciones, del 16-dic-2025 al 16-dic-2026) y se probó en 3 bloques
+        caminantes de 30 días con un hueco igual al plazo. Se excluyen los días de
+        saltos fiscales enormes (más de 6 céntimos en un día en la media nacional).
+        La banda de error es al 90 % objetivo y se valida dejando un pliegue fuera
+        (cobertura medida entre el 89,7 % y el 91,1 % según carburante y plazo; ver
+        <code>experiments/GBM.md</code>). Pulsa una gasolinera para ver su ficha
+        con probabilidades, motivos y competidoras.</p>
+      <h3>Reacción en vivo y actualización sola</h3>
+      <p>La app consulta cada minuto el Brent y el euro-dólar en vivo (Yahoo Finance,
+        con el último cierre de FRED como respaldo) y cada diez minutos vuelve a leer
+        la prensa. Si la señal de las noticias cambia, se invalida la previsión en
+        caché y se recalcula con esa señal. Mientras el servidor está encendido, un
+        proceso de fondo revisa cada 15 minutos los precios oficiales (caducan a
+        los 30 minutos), la prensa, el mercado y el histórico de gasolineras, y
+        resuelve las predicciones que ya han madurado; la serie histórica y el
+        crudo se renuevan cada 6 horas. El coste del crudo en euros se muestra como
+        contexto de mercado: solo entra en el número cuando su efecto se ha medido en
+        la validación. No se aplica una intuición sin comprobar.</p>
+      <h3>Cómo mejora con el uso</h3>
+      <p>Cada predicción se guarda y se compara con el precio real cuando llega.
+        Con ese historial ajusta la banda de error y el peso de la prensa. La prensa
+        ya mueve la cifra desde el primer día, con un peso inicial pequeño que se
+        aprende solo. El bloque «Aprendizaje en vivo» de arriba muestra las
+        predicciones ya comprobadas y su error real; también se puede consultar en
+        <code>/api/accuracy</code>.</p>
+      <h3>App instalable y enlaces directos</h3>
+      <p>OctanIA se puede instalar como app desde el navegador y abrir sin conexión
+        para ver la última previsión guardada. Cada vista tiene su propio enlace:
+        combustible, zona, plazo y ficha de gasolinera. El botón «Compartir ficha»
+        copia o comparte el enlace directo a esa estación. El mapa enseña las
+        gasolineras de la zona (verde = más barata, rojo = más cara) y la ficha
+        incluye un mapa de la estación con sus competidoras cercanas. Con
+        «Gasolineras cerca de mí» se usa la ubicación del navegador para ordenar las
+        más próximas por distancia y enseñarlas en el mapa. Los botones «Ver en
+        OpenStreetMap» y «Cómo llegar» abren la ruta.</p>
+      <h3>Por qué el número no lo escribe un chatbot</h3>
+      <p>Los modelos de lenguaje son buenos explicando y resumiendo, pero no dan
+        cifras exactas ni garantizan el futuro. Aquí el número sale de un modelo
+        estadístico que se valida día a día con datos que no ha visto. La prensa y
+        el mercado aportan una señal pequeña y medida; la explicación en español se
+        escribe a partir de esos mismos números.</p>
+    </div>
+    <div>
+      <h3>Qué no puede hacer</h3>
+      <p>Ningún modelo gratuito acierta el 90 % del precio exacto de todas las
+        gasolineras y todos los días. En la prueba caminante del modelo de árboles
+        de 366 días (gasolina 95, 162 variables), a 1 día el precio exacto sale el
+        68,5 % de las veces (suponer que no cambia ya acierta el 69,3 %) y a ±2
+        céntimos el 93,2 %; baja/igual/sube acierta el 73,3 % y la banda de error
+        cubre el 89,7 %. Cuando la confianza es alta (probabilidad ≥ 85 %), acierta
+        el 92,6 %, pero solo en el 38,3 % de los casos. A 7 y 14 días el exacto es
+        muy bajo y la web muestra el número real de cada plazo. El 90 % no se
+        puede prometer como acierto exacto universal; la banda y la confianza alta
+        se acercan a él en las condiciones medidas. Los detalles por plazo y
+        carburante están en <code>experiments/GBM.md</code>.</p>
+      <h3>Fuentes</h3>
+      <ul class="links" id="sources"></ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>OctanIA · datos abiertos del MITECO (Ley 40/2015) vía puntomuerto.es · Brent y
+    euro-dólar en vivo de Yahoo Finance, con FRED de respaldo · titulares de 12 medios
+    abiertos y Google News · se actualiza solo cada 15 minutos · instalable como app.
+    Gratis y sin registro.</p>
+  <p>No es asesoramiento financiero.</p>
+</footer>
+
+<div class="modal" id="stationModal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Cerrar">Cerrar ✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>window.API_BASE = (typeof API_BASE !== "undefined") ? API_BASE : null;</script>
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/api_config.js"></script>
+<script src="/static/static_api.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

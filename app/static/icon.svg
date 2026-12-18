@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="OctanIA">
+  <rect width="512" height="512" rx="96" fill="#1a1712"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#f2ebdd" stroke-width="34"/>
+  <circle cx="256" cy="256" r="62" fill="#b0472c"/>
+  <rect x="256" y="106" width="34" height="86" rx="17" fill="#f2ebdd"/>
+</svg>

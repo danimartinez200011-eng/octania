@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+.venv/
+.venv*/
+.freebuff/
+preview-*.png
+vista-*.png
+logs/
+dist/
+dist_test/
+
+# Datos que se descargan solos en cada compilación
+data/octania.sqlite
+data/octania.sqlite-*
+data/hist_tmp/
+data/news.json
+data/dump.json
+data/current.json
+data/serie_*.json
+data/audit.json
+data/ccaa_check.json
+data/ccaa_check.log
+data/experiments.json
+data/gbm_metrics.json
+
+# El histórico se publica en el repo solo en parte (ver .github/workflows/pages.yml)
+data/hist/
+
+# Restos locales de pruebas o copias
+*.log

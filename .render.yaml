@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: octania
+    env: docker
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./Dockerfile
+    rootDirectory: ./
+    healthCheckPath: /api/health
+    healthCheckIntervalSeconds: 30
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
