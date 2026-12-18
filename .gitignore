@@ -16,7 +16,6 @@ data/hist_tmp/
 data/news.json
 data/dump.json
 data/current.json
-data/serie_*.json
 data/audit.json
 data/ccaa_check.json
 data/ccaa_check.log
