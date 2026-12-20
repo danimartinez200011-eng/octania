@@ -294,15 +294,12 @@ def _copy_site(out: Path) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True, exist_ok=True)
-    for item in STATIC.iterdir():
-        dest = out / item.name
-        if item.is_dir():
-            shutil.copytree(item, dest)
-        else:
-            shutil.copy2(item, dest)
+    # Los recursos van en dist/static/ (el HTML los pide como "static/...");
+    # index.html y manifest.webmanifest van en la raíz del sitio.
+    shutil.copytree(STATIC, out / "static")
 
     # index.html: rutas relativas (funciona en usuario.github.io/repo/) y textos.
-    index = out / "index.html"
+    index = out / "static" / "index.html"
     html = index.read_text(encoding="utf-8")
     html = html.replace('href="/static/', 'href="static/')
     html = html.replace('src="/static/', 'src="static/')
@@ -339,18 +336,19 @@ def _copy_site(out: Path) -> None:
         "        para ver la última previsión guardada.",
         "OctanIA se puede instalar como app desde el navegador.",
     )
-    index.write_text(html, encoding="utf-8")
+    (out / "index.html").write_text(html, encoding="utf-8")
+    index.unlink()
 
     # manifest: rutas relativas para subcarpetas de GitHub Pages.
-    man = out / "manifest.webmanifest"
+    man = out / "static" / "manifest.webmanifest"
     data = json.loads(man.read_text(encoding="utf-8"))
     data["start_url"] = "."
     data["scope"] = "."
     for icon in data.get("icons", []):
         icon["src"] = str(icon.get("src", "")).lstrip("/")
-        if icon["src"].startswith("static/"):
-            pass
-    man.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    man.unlink()
+    (out / "manifest.webmanifest").write_text(
+        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
