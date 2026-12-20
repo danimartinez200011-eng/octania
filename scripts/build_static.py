@@ -444,11 +444,11 @@ def main() -> int:
     except Exception:
         pass
 
+    _copy_site(out)
+
     stats = {"ok": 0, "error": 0, "errors": []}
     if not args.skip_forecasts:
         stats = build_forecasts(out, max(1, args.jobs), fuels, zones)
-
-    _copy_site(out)
 
     bundle_sizes = {}
     if not args.skip_bundles:
