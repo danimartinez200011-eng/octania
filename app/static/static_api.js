@@ -480,7 +480,7 @@
     if (path === "/api/status") return getJSON("status.json");
     if (path === "/api/accuracy") return getJSON("accuracy.json");
     if (path === "/api/refresh" && (init && String(init.method || "GET").toUpperCase() === "POST")) {
-      return { ok: true, static: true, detail: "Versión estática: los datos se regeneran solos cada día." };
+      return { ok: true, static: true, detail: "Versión estática: los datos se regeneran solos cada 4 horas." };
     }
     if (path === "/api/health") {
       const b = await getJSON("build.json").catch(() => ({}));

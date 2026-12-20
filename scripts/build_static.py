@@ -311,18 +311,18 @@ def _copy_site(out: Path) -> None:
     )
     html = html.replace(
         "Edición gratuita · sin registro · datos en vivo",
-        "Edición gratuita · sin registro · se actualiza a diario",
+        "Edición gratuita · sin registro · se actualiza cada 4 horas",
     )
     html = html.replace(
         "abiertos y Google News · se actualiza solo cada 15 minutos · instalable como app.",
-        "abiertos y Google News · se actualiza solo cada día · instalable como app.",
+        "abiertos y Google News · se actualiza solo cada 4 horas · instalable como app.",
     )
     html = re.sub(
         r"<h3>Reacción en vivo y actualización sola</h3>.*?<h3>Cómo mejora con el uso</h3>",
-        "<h3>Actualización diaria</h3>\n"
+        "<h3>Actualización cada 4 horas</h3>\n"
         "      <p>Esta versión es estática: las previsiones, el mapa y las fichas se calculan\n"
-        "        con los datos oficiales del último boletín y se publican como archivos. Una vez\n"
-        "        al día, un proceso automático (GitHub Actions) vuelve a descargar los precios del\n"
+        "        con los datos oficiales del último boletín y se publican como archivos. Cada\n"
+        "        4 horas, un proceso automático (GitHub Actions) vuelve a descargar los precios del\n"
         "        Ministerio, el Brent, el euro-dólar y la prensa, recalcula todo y publica la nueva\n"
         "        versión. El mercado y los titulares que se ven son los del último cálculo, no un\n"
         "        directo. El coste del crudo en euros se muestra como contexto de mercado: solo\n"

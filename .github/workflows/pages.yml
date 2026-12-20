@@ -4,7 +4,7 @@ name: Publicar OctanIA (sitio estático)
 # Se ejecuta solo cada día y también a mano desde la pestaña "Actions".
 on:
   schedule:
-    - cron: "17 4 * * *" # 04:17 UTC cada día
+    - cron: "17 */4 * * *" # cada 4 horas (04:17, 08:17, 12:17... UTC)
   workflow_dispatch:
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
         with:
           path: dist
 
-      - name: Latido diario e histórico corto
+      - name: Latido e histórico corto
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -62,7 +62,7 @@ jobs:
             git add -f data/hist/*.json.gz
           fi
           if ! git diff --cached --quiet; then
-            git commit -m "chore: actualización diaria $(date -u +%F)"
+            git commit -m "chore: actualización $(date -u +%F\ %H:%M) UTC"
             git push
           fi
 

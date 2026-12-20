@@ -300,7 +300,7 @@ function renderStatus() {
     dias ? "ok" : "warn"));
   if (window.OCTANIA_STATIC) {
     const st = s.static || {};
-    parts.push(chip("Actualización", `diaria automática · versión del ${fmtWhen(st.built_at)}`, "ok"));
+    parts.push(chip("Actualización", `cada 4 horas · versión del ${fmtWhen(st.built_at)}`, "ok"));
   } else {
     parts.push(chip("Actualización",
       sch.enabled ? `automática cada ${fmtNum(sch.interval_minutes, 0)} min` : "manual",
