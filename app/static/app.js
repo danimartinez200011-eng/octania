@@ -345,7 +345,7 @@ async function loadLive() {
     renderLive(await r.json());
   } catch (e) {
     const t = $("ticker");
-    const badge = window.OCTANIA_STATIC ? "ÚLTIMO DATO" : "EN VIVO";
+    const badge = window.OCTANIA_STATIC ? "ÚLTIMA ACTUALIZACIÓN" : "EN VIVO";
     if (t) t.innerHTML = `<span class="tape-live"><i class="live-dot" aria-hidden="true"></i>${badge}</span><span class="tape-item">Mercado sin conexión · reintentando</span>`;
   }
 }
@@ -1261,7 +1261,7 @@ function renderLive(d) {
   const ticker = $("ticker");
   if (!ticker) return;
   const liveBadge = window.OCTANIA_STATIC
-    ? '<span class="tape-live"><i class="live-dot" aria-hidden="true"></i>ÚLTIMO DATO</span>'
+    ? '<span class="tape-live"><i class="live-dot" aria-hidden="true"></i>ÚLTIMA ACTUALIZACIÓN</span>'
     : '<span class="tape-live"><i class="live-dot" aria-hidden="true"></i>EN VIVO</span>';
   if (!m.ok) {
     ticker.innerHTML = `${liveBadge}<span class="tape-item">Mercado sin conexión. Se usa el último cierre conocido.</span>`;
