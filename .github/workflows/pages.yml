@@ -59,6 +59,8 @@ jobs:
           path: dist
 
       - name: Latido e histórico corto
+        # Si GitHub rechaza el empuje, el sitio ya está subido: no se bloquea la publicación.
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -69,10 +71,19 @@ jobs:
           if compgen -G "data/hist/*.json.gz" > /dev/null; then
             git add -f data/hist/*.json.gz
           fi
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: actualización $(date -u +%F\ %H:%M) UTC"
-            git push
+          if git diff --cached --quiet; then
+            exit 0
           fi
+          git commit -m "chore: actualización $(date -u +%F\ %H:%M) UTC"
+          for intento in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 3
+            git fetch origin main || true
+            git rebase origin/main || { git rebase --abort || true; exit 1; }
+          done
+          exit 1
 
   deploy:
     needs: build
