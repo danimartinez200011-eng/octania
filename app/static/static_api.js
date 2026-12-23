@@ -30,12 +30,24 @@
     });
   }
 
+  async function fetchPlain(rel) {
+    const r = await origFetch(DATA + rel);
+    if (!r.ok) throw httpError(r.status, r.status === 404 ? "sin datos" : "HTTP " + r.status);
+    return r.json();
+  }
+
+  async function fetchLocked(rel) {
+    if (!window.OctaniaGate) throw httpError(503, "No se pudo abrir el acceso privado.");
+    await window.OctaniaGate.ready;
+    const r = await origFetch(DATA + rel + ".enc");
+    if (!r.ok) throw httpError(r.status, r.status === 404 ? "sin datos" : "HTTP " + r.status);
+    const plain = await window.OctaniaGate.decrypt(await r.arrayBuffer());
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
   async function getJSON(rel) {
     if (!cache.has(rel)) {
-      const p = origFetch(DATA + rel).then((r) => {
-        if (!r.ok) throw httpError(r.status, r.status === 404 ? "sin datos" : "HTTP " + r.status);
-        return r.json();
-      });
+      const p = (window.OCTANIA_LOCKED ? fetchLocked(rel) : fetchPlain(rel));
       cache.set(rel, p);
       p.catch(() => cache.delete(rel));
     }
@@ -126,7 +138,7 @@
         return { action: "reposta", label: "Reposta hoy", text: "Sin probabilidades: no hay modelo nuevo para esta estación." };
       if (row.direction === "baja")
         return { action: "espera", label: "Espera si puedes", text: "Sin probabilidades: no hay modelo nuevo para esta estación." };
-      return { action: "igual", label: "Precio estable", text: "Sin probabilidades: no hay modelo nuevo para esta estación." };
+      return { action: "igual", label: "Se queda igual", text: "Sin probabilidades: no hay modelo nuevo para esta estación." };
     }
     const expTxt = Math.abs(row.expected_change).toFixed(3).replace(".", ",");
     const saving = (Math.abs(row.expected_change) * 50).toFixed(2).replace(".", ",");
@@ -138,8 +150,8 @@
       return { action: "espera", label: "Espera si puedes",
         text: `Probabilidad de bajada ${row.prob_down.toFixed(0)} %. Precio esperado: ${expTxt} €/L menos (${saving} € en 50 L). Si puedes, reposta más adelante.` };
     }
-    return { action: "igual", label: "Precio estable",
-      text: `Probabilidad de que se quede igual ${row.prob_stay.toFixed(0)} %. Cambio esperado: ${expTxt} €/L; no hay prisa.` };
+    return { action: "igual", label: "Se queda igual",
+      text: `Probabilidad de que se quede igual ${row.prob_stay.toFixed(0)} %. Cambio esperado: ${expTxt} €/L; el precio se queda igual; no hay prisa.` };
   }
 
   function baseOf(st, bundle) {

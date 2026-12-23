@@ -27,3 +27,6 @@ data/hist/
 
 # Restos locales de pruebas o copias
 *.log
+
+# Extensión diaria de series y copias locales
+data/series_ext.json

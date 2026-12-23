@@ -87,7 +87,7 @@ function syncUrl() {
     if (state.horizon !== 14) q.set("plazo", String(state.horizon));
     if (state.stationId) q.set("estacion", state.stationId);
     const qs = q.toString();
-    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + (location.hash || ""));
   } catch (e) { /* sin historial */ }
 }
 
@@ -322,6 +322,10 @@ function renderLiveLearn() {
   const host = $("liveLearn");
   const a = state.accuracy;
   if (!host || !a) return;
+  if (window.OCTANIA_STATIC) {
+    host.innerHTML = `<h3>Aprendizaje en vivo</h3><p class="hint">En esta versión estática no se guardan predicciones propias. El acierto publicado arriba sale de la validación caminante con datos históricos.</p>`;
+    return;
+  }
   const f = a[state.fuel] || {};
   const n = f.n || 0;
   if (!n) {
@@ -470,7 +474,7 @@ function renderHero(d) {
   const g = p.gate || {};
   $("delta14").className = "delta " + cls;
   $("delta14").textContent = `${arrow} ${sign(p.change)} € · ${(p.change_pct >= 0 ? "+" : "") + p.change_pct.toFixed(1).replace(".", ",")} %`
-    + (cls === "flat" ? " · sin dirección clara" : "");
+    + (cls === "flat" ? " · se queda igual" : "");
   $("band14").textContent = `Banda del 90 %: ${p.lo.toFixed(3).replace(".", ",")} – ${eur(p.hi)}`
     + (g.accuracy != null ? ` · acierto del listón ${num1(g.accuracy)} %` : "");
 
@@ -485,7 +489,7 @@ function renderTable(d) {
     const m = d.metrics[String(p.horizon)] || {};
     const g = p.gate || {};
     const cls = p.change > 0.005 ? "up" : p.change < -0.005 ? "down" : "";
-    const word = p.direction === "sube" ? "Sube" : p.direction === "baja" ? "Baja" : "Igual";
+    const word = p.direction === "sube" ? "Sube" : p.direction === "baja" ? "Baja" : "Se queda igual";
     const acc = Math.round(g.coverage_pct || 0) + " % de días · " + num1(g.accuracy) + " %";
     return `<tr data-h="${p.horizon}" aria-selected="${p.horizon === state.horizon}">
       <td>${HLABEL[p.horizon] || p.horizon + " días"}</td>
@@ -833,7 +837,7 @@ function renderStation(d) {
     <div id="modalMap" class="map modal-map" role="application" aria-label="Mapa de esta gasolinera y sus competidoras cercanas"></div>
     <p class="hint">Punto rojo: esta gasolinera. Puntos verdes: las ${(d.neighbors || []).length} más cercanas. Toca un punto para ver su ficha.</p>` : ""}
     <div class="reco modal-reco" data-action="${esc(reco.action || "igual")}">
-      <div class="reco-title">${esc(reco.label || "Precio estable")}</div>
+      <div class="reco-title">${esc(reco.label || "Se queda igual")}</div>
       <p class="reco-text">${esc(reco.text || "")}</p>
     </div>
     <h4>Por qué</h4>

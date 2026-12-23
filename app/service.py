@@ -111,6 +111,7 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
     eur_rows = sources.load_fred("DEXUSEU", force=force)
     al = sources.align(payload, brent_rows, eur_rows)
     ine = PROVINCES[zona][1] if scope == "provincia" else None
+    al = sources.extend_with_hist(al, scope, zona)
     al = sources.augment(al, sources.load_current(force=force), ine,
                          zona if scope == "ccaa" else None)
     if fuel not in al["prices"]:
@@ -185,7 +186,10 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
         # Listón: solo se da dirección si el cambio supera el corte que en el
         # pasado acertaba el objetivo. Si no, la respuesta honesta es "igual".
         g = m.get("gate") or {}
-        cut = float(g.get("cut") or 0.005)
+        # Un cambio más pequeño que la zona muerta del plazo no es ni sube ni
+        # baja: es "se queda igual". Se combina con el corte del listón.
+        dead = DEAD_ZONE.get(h, 5e-4)
+        cut = max(float(g.get("cut") or 0.0), dead)
 
         if h == 14:
             drivers_out = features.top_drivers(
@@ -213,18 +217,19 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
                               now_price, yhat, lo, hi, adj, signal["score"], spec, m)
 
     p14 = next((x for x in points if x["horizon"] == 14), points[-1])
-    movido = f"{p14['change']:+.3f}".replace(".", ",")
+    movido = f"{abs(p14['change']):.3f}".replace(".", ",")
     if p14["change"] > 0.6 * typical:
-        rec = {"action": "espera", "label": "Espera si puedes",
-               "text": f"La previsión sube {movido} €/l en dos semanas. "
-                       "Si no te urge, llenar el depósito más adelante puede salir mejor."}
-    elif p14["change"] < -0.6 * typical:
         rec = {"action": "reposta", "label": "Reposta ahora",
-               "text": f"La previsión baja {movido} €/l en dos semanas. "
+               "text": f"La previsión sube {movido} €/l en dos semanas. "
                        "Mejor llenar el depósito ahora que más adelante."}
+    elif p14["change"] < -0.6 * typical:
+        rec = {"action": "espera", "label": "Espera si puedes",
+               "text": f"La previsión baja {movido} €/l en dos semanas. "
+                       "Si no te urge, llenar el depósito más adelante puede salir mejor."}
     else:
-        rec = {"action": "igual", "label": "Da igual",
-               "text": "El movimiento previsto es pequeño: no merece la pena cambiar de plan."}
+        rec = {"action": "igual", "label": "Se queda igual",
+               "text": f"La previsión apenas cambia ({movido} €/l en dos semanas): "
+                       "el precio se quedará prácticamente igual. No merece la pena cambiar de plan."}
 
     with db.conn() as c:
         live = _live_accuracy(c, scope_key, fuel)
@@ -922,8 +927,8 @@ def refresh(force: bool = True, store_news: bool = True) -> dict:
             brent_rows = sources.load_fred("DCOILBRENTEU", force=force)
             eur_rows = sources.load_fred("DEXUSEU", force=force)
             news_items = sources.load_news(force=True)
-            al = sources.augment(sources.align(payload, brent_rows, eur_rows),
-                                 sources.load_current(force=force))
+            al = sources.extend_with_hist(sources.align(payload, brent_rows, eur_rows))
+            al = sources.augment(al, sources.load_current(force=force))
         except Exception as exc:
             out["errors"].append(str(exc))
             return out

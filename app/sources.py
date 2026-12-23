@@ -9,6 +9,7 @@ from __future__ import annotations
 import gzip
 import json
 import re
+import subprocess
 import threading
 import time
 import urllib.parse
@@ -18,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-from .config import CACHE_HOURS, DATA, FUELS, NEWS_MAX_AGE_H
+from .config import CACHE_HOURS, CCAA, DATA, FUELS, NEWS_MAX_AGE_H, PROVINCES
 
 UA = {"User-Agent": "OctanIA/1.0 (proyecto personal, datos publicos MITECO)"}
 SERIE_URL = "https://puntomuerto.es/api/gasolineras/serie"
@@ -71,6 +72,27 @@ def _relevant(title: str) -> bool:
 
 # ---------------------------------------------------------------- utilidades
 def _get(url: str, timeout: int = 40) -> bytes:
+    """Descarga una URL. Usa curl con IPv4 si existe y, si no, urllib.
+
+    Algunos servidores (FRED, por ejemplo) tardan o fallan por IPv6 desde
+    según qué red. curl -4 resuelve el problema y además permite un límite de
+    tiempo limpio. Si curl no está instalado (por ejemplo, en un contenedor
+    mínimo), se usa urllib como siempre.
+    """
+    try:
+        proc = subprocess.run(
+            ["curl", "-4", "-fsSL", "--max-time", str(max(1, int(timeout))),
+             "-A", UA["User-Agent"], url],
+            capture_output=True, timeout=timeout + 8,
+        )
+    except FileNotFoundError:
+        proc = None
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"Tiempo de espera agotado al descargar {url}") from exc
+    if proc is not None:
+        if proc.returncode == 0 and proc.stdout:
+            return proc.stdout
+        raise RuntimeError(f"curl devolvió el código {proc.returncode} para {url}")
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
@@ -106,9 +128,28 @@ def load_series(ambito: str = "nacional", ambito_id: str | None = None, force: b
 
 
 # ------------------------------------------------------------------- FRED
+def _fred_fresh(path: Path) -> bool:
+    """¿La copia de FRED es reciente de verdad? (no basta con la fecha del archivo)."""
+    if not _fresh(path, CACHE_HOURS):
+        return False
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except Exception:
+        return False
+    for line in reversed(lines[1:]):
+        parts = line.split(",")
+        if len(parts) >= 2 and parts[1].strip() not in ("", ".", "NA"):
+            try:
+                last = date.fromisoformat(parts[0].strip())
+            except ValueError:
+                return False
+            return (date.today() - last).days <= 7
+    return False
+
+
 def load_fred(series_id: str, force: bool = False) -> list[tuple[str, float]]:
     path = DATA / f"{series_id}.csv"
-    if force or not _fresh(path, CACHE_HOURS):
+    if force or not _fred_fresh(path):
         try:
             path.write_bytes(_get(FRED_URL.format(series_id)))
         except Exception:
@@ -228,13 +269,25 @@ def load_dump(force: bool = False) -> dict:
                 pass
         raw = None
         try:
-            data = _get(MINISTRY_URL, timeout=120)
+            data = _get(MINISTRY_URL, timeout=30)
             parsed = json.loads(data)
             if _dump_ok(parsed):
                 path.write_bytes(data)
                 raw = parsed
         except Exception:
             raw = None
+        if raw is None:
+            # El REST del Ministerio no siempre es accesible desde fuera de
+            # España (GitHub Actions, por ejemplo). El Geoportal publica la
+            # misma hoja oficial horaria y sí responde.
+            try:
+                from . import geoportal
+                parsed = geoportal.fetch_dump()
+                if _dump_ok(parsed):
+                    path.write_text(json.dumps(parsed, ensure_ascii=False), encoding="utf-8")
+                    raw = parsed
+            except Exception:
+                raw = None
         if raw is None:
             try:
                 if path.exists():
@@ -377,6 +430,148 @@ def load_stations(force: bool = False) -> list[dict]:
     _STATIONS["key"] = key
     _STATIONS["rows"] = rows
     return rows
+
+
+EXT_PATH = DATA / "series_ext.json"
+
+
+def _series_last_date() -> date | None:
+    """Último día de la serie base descargada (nacional)."""
+    try:
+        payload = json.loads((DATA / "serie_nacional.json").read_text(encoding="utf-8"))
+        puntos = payload["series"][0]["puntos"]
+        return date.fromisoformat(puntos[-1]["dia"])
+    except Exception:
+        return None
+
+
+def build_series_extension() -> dict | None:
+    """Calcula la media diaria real por ámbito desde los volcados guardados.
+
+    La serie histórica de puntomuerto.es puede quedarse atrasada unos días.
+    Los volcados diarios del Ministerio (data/hist) sí se actualizan cada día.
+    Aquí se calculan sus medias oficiales por España, comunidad y provincia
+    para alargar la serie con datos reales, sin inventar una recta.
+    """
+    from .station_model import HIST_DIR  # import local: evita un ciclo
+
+    last = _series_last_date()
+    if last is None:
+        return None
+    files = []
+    for p in sorted(HIST_DIR.glob("*.json.gz")):
+        try:
+            d = date.fromisoformat(p.name[:10])
+        except ValueError:
+            continue
+        if d >= last:
+            files.append((d, p))
+    if not files:
+        return None
+    codes = list(MINISTRY_KEYS)
+    dates: list[str] = []
+    nat: dict[str, list] = {c: [] for c in codes}
+    ccaa_out: dict[str, dict[str, list]] = {}
+    prov_out: dict[str, dict[str, list]] = {}
+    for d, path in files:
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") as fh:
+                day = json.load(fh)
+        except Exception:
+            continue
+        sums_nat = {c: 0.0 for c in codes}
+        cnt_nat = {c: 0 for c in codes}
+        sums_z: dict[tuple[str, str], dict[str, float]] = {}
+        cnt_z: dict[tuple[str, str], dict[str, int]] = {}
+        for st in day.values():
+            prov = str(st.get("prov") or "")
+            cc = str(st.get("ccaa") or "")
+            pr = st.get("p") or {}
+            for c in codes:
+                v = pr.get(c)
+                if v is None:
+                    continue
+                sums_nat[c] += float(v)
+                cnt_nat[c] += 1
+                for kind, zid in (("ccaa", cc), ("prov", prov)):
+                    if not zid:
+                        continue
+                    acc = sums_z.setdefault((kind, zid), {k: 0.0 for k in codes})
+                    cnt = cnt_z.setdefault((kind, zid), {k: 0 for k in codes})
+                    acc[c] += float(v)
+                    cnt[c] += 1
+        if not any(cnt_nat[c] > 0 for c in codes):
+            continue
+        dates.append(d.isoformat())
+        for c in codes:
+            nat[c].append(round(sums_nat[c] / cnt_nat[c], 4) if cnt_nat[c] > 0 else None)
+        for (kind, zid), acc in sums_z.items():
+            cnt = cnt_z[(kind, zid)]
+            dest = (ccaa_out.setdefault(zid, {c: [] for c in codes}) if kind == "ccaa"
+                    else prov_out.setdefault(zid, {c: [] for c in codes}))
+            for _ in range(len(dest[codes[0]]), len(dates) - 1):
+                for c in codes:
+                    dest[c].append(None)
+            for c in codes:
+                minimum = 5 if kind == "ccaa" else 3
+                dest[c].append(round(acc[c] / cnt[c], 4) if cnt[c] >= minimum else None)
+        for dest in list(ccaa_out.values()) + list(prov_out.values()):
+            if len(dest[codes[0]]) < len(dates):
+                for c in codes:
+                    dest[c].append(None)
+    ext = {"dates": dates, "national": nat, "ccaa": ccaa_out, "provinces": prov_out}
+    try:
+        EXT_PATH.write_text(json.dumps(ext, ensure_ascii=False, separators=(",", ":")),
+                            encoding="utf-8")
+    except Exception:
+        pass
+    return ext
+
+
+def extend_with_hist(al: dict, scope: str = "nacional", zona: str | None = None) -> dict:
+    """Alarga la serie con las medias diarias reales guardadas en data/hist."""
+    import numpy as np
+
+    try:
+        ext = json.loads(EXT_PATH.read_text(encoding="utf-8"))
+        ext_dates = ext.get("dates") or []
+    except Exception:
+        return al
+    if not ext_dates or not al.get("dates"):
+        return al
+    last = al["dates"][-1]
+    take = [i for i, d in enumerate(ext_dates) if date.fromisoformat(d) > last]
+    if not take:
+        return al
+    code_zone = None
+    if scope == "ccaa" and zona in CCAA:
+        code_zone = CCAA[zona][1]
+    elif scope == "provincia" and zona in PROVINCES:
+        code_zone = PROVINCES[zona][1]
+    prices: dict[str, object] = {}
+    for code, arr in al["prices"].items():
+        series = None
+        if scope == "nacional":
+            series = (ext.get("national") or {}).get(code)
+        elif scope == "ccaa":
+            series = ((ext.get("ccaa") or {}).get(code_zone) or {}).get(code)
+        elif scope == "provincia":
+            series = ((ext.get("provinces") or {}).get(code_zone) or {}).get(code)
+        new = list(arr)
+        for i in take:
+            v = series[i] if (series is not None and i < len(series)) else None
+            if v is None:
+                v = new[-1] if new else arr[-1]
+            new.append(float(v))
+        prices[code] = np.asarray(new, dtype=float)
+    gap = len(take)
+    b = np.concatenate([al["brent"], np.repeat(al["brent"][-1], gap)])
+    e = np.concatenate([al["eurusd"], np.repeat(al["eurusd"][-1], gap)])
+    return {
+        "dates": al["dates"] + [date.fromisoformat(ext_dates[i]) for i in take],
+        "prices": prices, "brent": b, "eurusd": e,
+        "live_date": ext_dates[take[-1]],
+    }
 
 
 def augment(al: dict, current: dict, ine: str | None = None,

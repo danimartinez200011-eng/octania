@@ -120,7 +120,8 @@ def load_day(day: date, force: bool = False) -> dict:
             pass
     url = HIST_URL.format(day.strftime("%d-%m-%Y"))
     try:
-        raw = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read()
+        from . import sources  # import local: evita un ciclo de módulos
+        raw = sources._get(url, timeout=45)
         data = _trim(json.loads(raw))
     except Exception:
         return {}
@@ -749,7 +750,7 @@ def apply(bundle: dict, fuel: str, horizon: int, change: float,
         else:
             r["direction"] = "igual"
             r["recommendation"] = {
-                "action": "igual", "label": "Precio estable",
+                "action": "igual", "label": "Se queda igual",
                 "text": "El cambio previsto es pequeño. No merece la pena cambiar el plan.",
             }
         if table is not None:

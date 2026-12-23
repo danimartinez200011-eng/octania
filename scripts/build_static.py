@@ -94,6 +94,10 @@ def _prewarm(zones) -> None:
     except Exception as exc:
         print(f"  aviso histórico de hoy: {exc}", flush=True)
     try:
+        sources.build_series_extension()
+    except Exception as exc:
+        print(f"  aviso extensión de series: {exc}", flush=True)
+    try:
         sources.load_fred("DCOILBRENTEU", force=False)
         sources.load_fred("DEXUSEU", force=False)
     except Exception as exc:
@@ -290,7 +294,7 @@ def build_bundle(fuel: str, out: Path, modeled: bool) -> dict:
 
 
 # ------------------------------------------------------------------- resto
-def _copy_site(out: Path) -> None:
+def _copy_site(out: Path, locked: bool = False) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -305,9 +309,32 @@ def _copy_site(out: Path) -> None:
     html = html.replace('src="/static/', 'src="static/')
     html = html.replace('href="/manifest.webmanifest"', 'href="manifest.webmanifest"')
     html = html.replace(
+        '<meta name="viewport" content="width=device-width, initial-scale=1" />',
+        '<meta name="viewport" content="width=device-width, initial-scale=1" />\n'
+        '<meta name="robots" content="noindex, nofollow, noarchive" />',
+    )
+    flag = "window.OCTANIA_STATIC = true;" + (" window.OCTANIA_LOCKED = true;" if locked else "")
+    html = html.replace(
         '<script src="static/api_config.js"></script>',
-        '<script>window.OCTANIA_STATIC = true;</script>\n'
+        f'<script>{flag}</script>\n'
         '<script src="static/api_config.js"></script>',
+    )
+    # Textos que en la versión estática no deben prometer "en vivo".
+    html = html.replace("Prensa y mercado en vivo", "Prensa y mercado")
+    html = html.replace('aria-label="Mercado en vivo"', 'aria-label="Mercado"')
+    html = html.replace("euro-dólar en vivo de Yahoo Finance", "euro-dólar de Yahoo Finance")
+    html = html.replace("Edición gratuita · sin registro · datos en vivo",
+                        "Edición gratuita · sin registro · datos oficiales")
+    html = html.replace("datos abiertos del MITECO (Ley 40/2015) vía puntomuerto.es",
+                        "datos abiertos del Ministerio (Ley 40/2015) vía Geoportal de "
+                        "Gasolineras y puntomuerto.es")
+    html = re.sub(
+        r"<p>Cada predicción se guarda y se compara con el precio real cuando llega\..*?</p>",
+        "<p>El acierto que se ve arriba se mide con validación caminante: cada predicción "
+        "se hace solo con datos anteriores a su fecha. En esta versión estática no se "
+        "guardan predicciones propias en una base de datos; el peso de la prensa es el inicial.</p>",
+        html,
+        flags=re.S,
     )
     html = html.replace(
         "Edición gratuita · sin registro · datos en vivo",
@@ -351,6 +378,38 @@ def _copy_site(out: Path) -> None:
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+
+
+# ------------------------------------------------------------- acceso privado
+KEY_SALT = b"octania-static-v1-key-salt"
+KEY_ITERATIONS = 120000
+
+
+def _protect_data(out: Path, passphrase: str) -> int:
+    """Cifra todos los JSON de data/ con AES-256-GCM y borra los originales.
+
+    La clave se deriva de la contraseña con PBKDF2-SHA256 (los mismos
+    parámetros que usa access.js en el navegador). Cada fichero lleva su propio
+    nonce de 12 bytes al principio. Sin la contraseña los datos no se pueden leer.
+    """
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+
+    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=KEY_SALT,
+                     iterations=KEY_ITERATIONS)
+    key = kdf.derive(passphrase.encode("utf-8"))
+    aes = AESGCM(key)
+    count = 0
+    for path in sorted((out / "data").rglob("*.json")):
+        plain = path.read_bytes()
+        nonce = os.urandom(12)
+        blob = nonce + aes.encrypt(nonce, plain, None)
+        path.with_name(path.name + ".enc").write_bytes(blob)
+        path.unlink()
+        count += 1
+    return count
 
 
 def build_meta(out: Path, forecast_stats: dict, bundle_sizes: dict) -> None:
@@ -430,6 +489,8 @@ def main() -> int:
         return 2
     zones = _all_zones()
     t_all = time.time()
+    site_key = os.environ.get("OCTANIA_SITE_KEY", "").strip()
+    locked = bool(site_key)
 
     print("· Preparando datos y sitio...", flush=True)
     from app import service, sources
@@ -442,7 +503,7 @@ def main() -> int:
     except Exception:
         pass
 
-    _copy_site(out)
+    _copy_site(out, locked=locked)
 
     stats = {"ok": 0, "error": 0, "errors": []}
     if not args.skip_forecasts:
@@ -466,6 +527,11 @@ def main() -> int:
         "built_at": _iso_now(), "static": True, "prices": price_info,
         "forecasts": stats, "bundles": bundle_sizes,
     })
+    if locked:
+        n_enc = _protect_data(out, site_key)
+        print(f"· Datos protegidos con clave ({n_enc} ficheros)", flush=True)
+    else:
+        print("· Aviso: sin OCTANIA_SITE_KEY; los datos se publican sin cifrar.", flush=True)
     print(f"· Listo en {out} · {time.time() - t_all:.0f} s", flush=True)
     return 0
 

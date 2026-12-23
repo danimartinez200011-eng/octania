@@ -322,7 +322,7 @@ def _fallback_row(r: dict, change: float, h: int) -> None:
     r["prob_down"] = r["prob_stay"] = r["prob_up"] = None
     r["recommendation"] = {
         "action": "reposta" if r["direction"] == "sube" else ("espera" if r["direction"] == "baja" else "igual"),
-        "label": "Reposta hoy" if r["direction"] == "sube" else ("Espera si puedes" if r["direction"] == "baja" else "Precio estable"),
+        "label": "Reposta hoy" if r["direction"] == "sube" else ("Espera si puedes" if r["direction"] == "baja" else "Se queda igual"),
         "text": "Sin probabilidades: no hay modelo nuevo para esta estación.",
     }
 
@@ -407,9 +407,9 @@ def apply(fuel: str, horizon: int, change: float, rows: list[dict]) -> dict | No
         else:
             r["direction"] = "igual"
             r["recommendation"] = {
-                "action": "igual", "label": "Precio estable",
+                "action": "igual", "label": "Se queda igual",
                 "text": f"Probabilidad de que se quede igual {r['prob_stay']:.0f} %. "
-                        f"Cambio esperado: {exp_txt} €/L; no hay prisa.",
+                        f"Cambio esperado: {exp_txt} €/L; el precio se queda igual; no hay prisa.",
             }
         seg = table.rows.get(r["id"]) or {}
         r["brand"] = seg.get("brand") or r.get("brand") or "Independiente"
