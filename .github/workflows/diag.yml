@@ -6,30 +6,37 @@ permissions:
 jobs:
   net:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - name: Probar fuentes
         run: |
+          set +e
+          echo "--- DNS"
+          getent ahosts energia.serviciosmin.gob.es | head -5
+          echo "--- curl -4 ministry"
+          time curl -4 -s -m 40 -o /tmp/m.json -w "code=%{http_code} size=%{size_download}\n" "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+          head -c 120 /tmp/m.json; echo
+          echo "--- curl -6 ministry"
+          curl -6 -s -m 15 -o /dev/null -w "code=%{http_code} size=%{size_download}\n" "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+          echo "--- curl geoportal"
+          curl -s -m 30 -o /tmp/g.html -w "code=%{http_code} size=%{size_download}\n" "https://geoportalgasolineras.es/"
+          echo "--- curl fred -4"
+          curl -4 -s -m 30 -o /tmp/f.csv -w "code=%{http_code} size=%{size_download}\n" "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"
+          echo "--- yahoo history"
+          curl -s -m 30 -o /tmp/y.json -w "code=%{http_code} size=%{size_download}\n" "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=2y&interval=1d"
+          head -c 200 /tmp/y.json; echo
+          echo "--- puntomuerto"
+          curl -s -m 30 -o /tmp/p.json -w "code=%{http_code} size=%{size_download}\n" "https://puntomuerto.es/api/precio-combustible?producto=gasolina-95"
+          head -c 250 /tmp/p.json; echo
           python - <<'PY'
-          import time, urllib.request, json
-          UA={"User-Agent":"OctanIA/1.0 (proyecto personal, datos publicos MITECO)"}
-          urls = [
-            ("current", "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"),
-            ("hist22", "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/22-12-2026"),
-            ("serie", "https://puntomuerto.es/api/gasolineras/serie?ambito=nacional&dias=8000"),
-            ("fred", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"),
-          ]
-          for name,u in urls:
-              t=time.time()
-              try:
-                  r=urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=45)
-                  b=r.read()
-                  extra=""
-                  if name in ("current","hist22"):
-                      j=json.loads(b); extra=f"Fecha={j.get('Fecha')} n={len(j.get('ListaEESSPrecio',[]))}"
-                  elif name=="serie":
-                      j=json.loads(b); extra=f"last={j['series'][0]['puntos'][-1]}"
-                  print(name, r.status, len(b), round(time.time()-t,1), extra, flush=True)
-              except Exception as e:
-                  print(name, "ERR", repr(e)[:300], round(time.time()-t,1), flush=True)
+          import json
+          try:
+              d=json.load(open('/tmp/m.json'))
+              print('ministry', d.get('Fecha'), len(d.get('ListaEESSPrecio',[])))
+          except Exception as e: print('ministry parse err', e)
+          try:
+              d=json.load(open('/tmp/y.json'))
+              r=d['chart']['result'][0]
+              print('yahoo pts', len(r['timestamp']), r['meta'].get('regularMarketPrice'))
+          except Exception as e: print('yahoo parse err', e)
           PY
