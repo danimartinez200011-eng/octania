@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>OctanIA · el precio de la gasolina, mañana y en dos semanas</title>
-<meta name="description" content="Previsión del precio de la gasolina y el diésel en España, gasolinera por gasolinera, con datos oficiales del Ministerio, Brent, euro-dólar y prensa del día." />
-<meta name="theme-color" content="#f2ebdd" />
-<meta property="og:title" content="OctanIA · gasolina y diésel previstos" />
-<meta property="og:description" content="Precio previsto por gasolinera y comunidad autónoma. Gratis, sin registro y con acierto medido." />
+<title>OctanIA · ¿Llenar hoy o esperar? El precio de la gasolina, mañana y en dos semanas</title>
+<meta name="description" content="Mira el precio de la gasolina y el diésel en España, gasolinera por gasolinera, y si te conviene repostar hoy o esperar. Datos oficiales, previsiones a 1, 2, 3, 7 y 14 días, mapa y acierto medido." />
+<meta name="theme-color" content="#f4f0e6" />
+<meta property="og:title" content="OctanIA · ¿Llenar hoy o esperar?" />
+<meta property="og:description" content="Precio previsto por gasolinera, comunidad y provincia. Gratis, sin registro y con acierto medido." />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="OctanIA" />
 <meta name="mobile-web-app-capable" content="yes" />
+<link rel="preload" href="/static/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/static/fonts/instrument-regular.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/static/styles.css" />
 <link rel="stylesheet" href="/static/vendor/leaflet.css" />
 <script>
@@ -32,18 +34,22 @@
 <noscript><p class="noscript">OctanIA necesita JavaScript para calcular y mostrar la previsión.</p></noscript>
 
 <header class="masthead">
-  <div class="mast-left">
-    <p class="kicker">Boletín diario del carburante</p>
-    <h1>Octan<span class="thin">IA</span></h1>
-    <p class="deck">El precio de la gasolina y el diésel en España, previsto con los datos
-      oficiales del Ministerio, el crudo Brent, el euro-dólar y la prensa del día.
-      Mañana, pasado y hasta dos semanas.</p>
-    <p class="advertencia" role="note"><strong>Estimación, no una seguridad del 100 %.</strong>
-      Los precios mostrados son una previsión con margen de error. No es asesoramiento
-      financiero y no garantiza el precio de ninguna gasolinera.</p>
-  </div>
-  <div class="mast-right">
-    <p class="datestamp" id="asof">cargando…</p>
+  <div class="topline">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true">
+        <rect width="512" height="512" rx="120" fill="#0F241C"/>
+        <circle cx="244" cy="276" r="112" fill="none" stroke="#F5F1E6" stroke-width="54" stroke-dasharray="602.1 101.6"/>
+        <line x1="252" y1="268" x2="344" y2="176" stroke="#D9FF3B" stroke-width="26" stroke-linecap="round"/>
+        <circle cx="244" cy="276" r="20" fill="#F5F1E6"/>
+        <path d="M388 68 Q395 123 450 130 Q395 137 388 192 Q381 137 326 130 Q381 123 388 68 Z" fill="#FFB52E"/>
+        <path d="M388 101 Q391 127 417 130 Q391 133 388 159 Q385 133 359 130 Q385 127 388 101 Z" fill="#F5F1E6" fill-opacity=".92"/>
+        <circle cx="438" cy="84" r="9" fill="#FFB52E"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">Octan<span class="brand-ia">IA</span></span>
+        <span class="brand-sub">gasolina con vista al futuro</span>
+      </div>
+    </div>
     <div class="mast-actions">
       <button id="refresh" class="stamp" type="button">Actualizar datos</button>
       <button id="installBtn" class="theme-toggle" type="button" hidden>
@@ -53,7 +59,28 @@
         <span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Noche</span>
       </button>
     </div>
-    <p class="edition">Edición gratuita · sin registro · datos en vivo</p>
+  </div>
+
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="kicker">El parte de la gasolina · España</p>
+      <h1>¿Llenar hoy<br>o <em>esperar</em>?</h1>
+      <p class="deck">Te lo contamos antes de que llegues a la gasolinera: cuánto cuesta hoy,
+        cuánto costará mañana y en dos semanas, y qué estación de tu zona te sale mejor.
+        Con datos oficiales, sin registro y gratis.</p>
+      <p class="advertencia" role="note"><strong>Una estimación, no una bola de cristal.</strong>
+        Los precios son una previsión con margen de error. No es asesoramiento financiero
+        ni garantiza el precio de ninguna gasolinera.</p>
+    </div>
+    <aside class="hero-side mast-right">
+      <p class="datestamp" id="asof">cargando…</p>
+      <p class="edition">Edición gratuita · sin registro · datos en vivo</p>
+      <div class="hero-note">
+        <span class="hero-note-mark" aria-hidden="true">↗</span>
+        <p><b>Decide en cinco segundos.</b> Mira el precio, el consejo y el mapa.
+          Si quieres cavar más, todo lo demás está justo debajo.</p>
+      </div>
+    </aside>
   </div>
 </header>
 
@@ -73,16 +100,17 @@
 <nav class="controls" aria-label="Filtros">
   <div class="tabs" id="fuelTabs" role="tablist"></div>
   <label class="select">
-    <span>Zona</span>
+    <span>¿Dónde?</span>
     <select id="scope"></select>
   </label>
 </nav>
 
 <section class="lead">
   <div class="price-block">
-    <span class="label">Precio medio hoy</span>
+    <span class="label">Hoy, de media</span>
     <div class="big" id="current">—</div>
     <span class="sub" id="currentSub">euros por litro · media de gasolineras</span>
+    <span class="price-tag" id="priceTag" aria-hidden="true">€ / litro</span>
   </div>
 
   <div class="forecast-block">
@@ -94,14 +122,17 @@
   </div>
 
   <aside class="reco" id="recoCard">
-    <span class="label">¿Repostar ahora?</span>
+    <div class="reco-head">
+      <span class="label">¿Repostar ahora?</span>
+      <span class="reco-badge" aria-hidden="true"></span>
+    </div>
     <div class="reco-title" id="recoLabel">—</div>
     <p class="reco-text" id="recoText"></p>
   </aside>
 </section>
 
 <section class="block">
-  <h2><span class="num">01</span>Serie y previsión</h2>
+  <h2><span class="num">01</span>Así se mueve el precio</h2>
   <div class="charthead">
     <div class="legend">
       <span><i class="dot hist"></i>Precio real</span>
@@ -110,12 +141,12 @@
     </div>
   </div>
   <div id="chart" class="chart"></div>
-  <p class="hint">La banda es el rango donde el precio real cayó 9 de cada 10 veces
-    durante la validación. Los números de abajo salen de ese mismo ejercicio.</p>
+  <p class="hint">La línea verde es lo que ya pasó. La naranja, lo que creemos que viene.
+    La franja rayada es donde el precio debería caer 9 de cada 10 veces.</p>
 </section>
 
 <section class="block">
-  <h2><span class="num">02</span>Previsión por plazo</h2>
+  <h2><span class="num">02</span>Precio por plazo</h2>
   <div class="tablewrap">
     <table class="plazos">
       <thead>
@@ -127,19 +158,19 @@
       <tbody id="plazos"></tbody>
     </table>
   </div>
-  <p class="hint">Pulsa una fila para llevar ese plazo a la cabecera y al gráfico.</p>
+  <p class="hint">Toca un plazo y lo verás arriba y en el gráfico.</p>
 </section>
 
 <section class="block" id="gasolinerasBlock">
-  <h2><span class="num">03</span>Mapa y gasolineras de la zona</h2>
+  <h2><span class="num">03</span>Dónde llenar mejor</h2>
   <div class="stations-head">
     <p class="stations-meta" id="stationsMeta">Elige una comunidad autónoma o una provincia.</p>
     <label class="search">
       <span>Buscar</span>
-      <input id="stationSearch" type="search" placeholder="Municipio, rótulo, dirección o código postal" />
+      <input id="stationSearch" type="search" placeholder="Municipio, marca, calle o código postal" />
     </label>
     <label class="select sortsel">
-      <span>Orden</span>
+      <span>Ordenar por</span>
       <select id="stationSort">
         <option value="price">Más barata primero</option>
         <option value="pred">Precio esperado (más barato)</option>
@@ -213,7 +244,7 @@
 
 <section class="block band-grid">
   <div class="col">
-    <h2><span class="num">04</span>Acierto medido</h2>
+    <h2><span class="num">04</span>Cuánto acertamos</h2>
     <h3 id="statsTitle">Acierto medido</h3>
     <div class="stats" id="stats"></div>
     <p class="hint" id="gateHint">Validación caminante: cada predicción se hizo solo con datos
@@ -224,7 +255,7 @@
     <div class="live-learn" id="liveLearn"></div>
   </div>
   <div class="col">
-    <h2><span class="num">05</span>Qué mueve la previsión</h2>
+    <h2><span class="num">05</span>Qué mueve el precio</h2>
     <ul class="drivers" id="drivers"></ul>
     <p class="hint">Peso de cada variable en el valor de hoy.</p>
   </div>
@@ -239,9 +270,9 @@
 </section>
 
 <section class="block">
-      <h2><span class="num">07</span>Titulares que ha leído el modelo</h2>
-    <p class="hint" id="newsSourceLine"></p>
-    <ul class="news" id="news"></ul>
+  <h2><span class="num">07</span>Titulares que ha leído el modelo</h2>
+  <p class="hint" id="newsSourceLine"></p>
+  <ul class="news" id="news"></ul>
 </section>
 
 <section class="block ficha">
@@ -340,12 +371,27 @@
 </section>
 
 <footer>
-  <p>OctanIA · datos abiertos del MITECO (Ley 40/2015) vía puntomuerto.es · Brent y
-    euro-dólar en vivo de Yahoo Finance, con FRED de respaldo · titulares de 12 medios
-    abiertos y Google News · se actualiza solo cada 15 minutos · instalable como app.
-    Gratis y sin registro.</p>
-  <p>No es asesoramiento financiero.</p>
-  <p>© 2026 OctanIA. Todos los derechos reservados. Prohibida su copia, distribución o uso comercial sin permiso.</p>
+  <div class="footer-brand">
+    <svg class="footer-mark" viewBox="0 0 512 512" aria-hidden="true">
+      <rect width="512" height="512" rx="120" fill="#18362B"/>
+      <circle cx="244" cy="276" r="112" fill="none" stroke="#F5F1E6" stroke-width="54" stroke-dasharray="602.1 101.6"/>
+      <line x1="252" y1="268" x2="344" y2="176" stroke="#D9FF3B" stroke-width="26" stroke-linecap="round"/>
+      <circle cx="244" cy="276" r="20" fill="#F5F1E6"/>
+      <path d="M388 68 Q395 123 450 130 Q395 137 388 192 Q381 137 326 130 Q381 123 388 68 Z" fill="#FFB52E"/>
+    </svg>
+    <div>
+      <p class="footer-name">Octan<span>IA</span></p>
+      <p class="footer-motto">Conduce con ventaja.</p>
+    </div>
+  </div>
+  <div class="footer-legal">
+    <p>OctanIA · datos abiertos del MITECO (Ley 40/2015) vía puntomuerto.es · Brent y
+      euro-dólar en vivo de Yahoo Finance, con FRED de respaldo · titulares de 12 medios
+      abiertos y Google News · se actualiza solo cada 15 minutos · instalable como app.
+      Gratis y sin registro.</p>
+    <p>No es asesoramiento financiero. © 2026 OctanIA. Todos los derechos reservados.
+      Prohibida su copia, distribución o uso comercial sin permiso.</p>
+  </div>
 </footer>
 
 <div class="modal" id="stationModal" hidden>

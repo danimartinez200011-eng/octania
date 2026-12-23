@@ -43,27 +43,43 @@
     } catch (e) { /* sin historial */ }
   }
 
+  const GATE_MARK = `<svg class="gate-mark" viewBox="0 0 512 512" aria-hidden="true">
+    <rect width="512" height="512" rx="120" fill="#0F241C"/>
+    <circle cx="244" cy="276" r="112" fill="none" stroke="#F5F1E6" stroke-width="54" stroke-dasharray="602.1 101.6"/>
+    <line x1="252" y1="268" x2="344" y2="176" stroke="#D9FF3B" stroke-width="26" stroke-linecap="round"/>
+    <circle cx="244" cy="276" r="20" fill="#F5F1E6"/>
+    <path d="M388 68 Q395 123 450 130 Q395 137 388 192 Q381 137 326 130 Q381 123 388 68 Z" fill="#FFB52E"/>
+    <path d="M388 101 Q391 127 417 130 Q391 133 388 159 Q385 133 359 130 Q385 127 388 101 Z" fill="#F5F1E6" fill-opacity=".92"/>
+    <circle cx="438" cy="84" r="9" fill="#FFB52E"/>
+  </svg>`;
+
   function buildGate() {
     const el = document.createElement("div");
     el.id = "octaniaGate";
+    el.className = "octania-gate";
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-modal", "true");
     el.setAttribute("aria-labelledby", "gateTitle");
-    el.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#f2ebdd;color:#1c1a17;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;";
     el.innerHTML = `
-      <div style="max-width:420px;width:100%;background:#fbf7ef;border:1px solid #d9cdb8;border-radius:14px;padding:28px 26px;box-shadow:0 18px 50px rgba(60,40,10,.14);">
-        <p style="margin:0 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a5a2b;">Acceso privado</p>
-        <h1 style="margin:0 0 12px;font-size:34px;line-height:1;font-weight:800;letter-spacing:-.02em;color:#1d4738;">Octan<span style="font-weight:300;">IA</span></h1>
-        <p style="margin:0 0 18px;font-size:15px;line-height:1.45;color:#4a4339;">Esta previsión es privada. Escribe la clave que te han enviado o abre el enlace completo del correo.</p>
+      <div class="gate-card">
+        <div class="gate-brand">
+          ${GATE_MARK}
+          <div>
+            <span class="gate-word">Octan<span>IA</span></span>
+            <span class="gate-sub">gasolina con vista al futuro</span>
+          </div>
+        </div>
+        <p class="gate-kicker">Acceso privado</p>
+        <p class="gate-title" id="gateTitle">Tu gasolina,<br><em>solo para ti.</em></p>
+        <p class="gate-text">Esta previsión es privada. Escribe la clave que te han enviado por correo o abre el enlace completo. La clave queda guardada en este navegador para la próxima vez.</p>
         <form id="gateForm" autocomplete="off">
-          <label for="gateKey" style="display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#6b6255;margin-bottom:6px;">Clave</label>
-          <input id="gateKey" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"
-            style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #c9bca6;border-radius:8px;background:#fff;font-size:16px;color:#1c1a17;outline:none;" />
-          <button id="gateBtn" type="submit"
-            style="width:100%;margin-top:12px;padding:11px 14px;border:0;border-radius:8px;background:#1d4738;color:#fff;font-size:15px;font-weight:700;cursor:pointer;">Entrar</button>
+          <label for="gateKey">Clave de acceso</label>
+          <input id="gateKey" class="gate-input" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Escribe tu clave" />
+          <button id="gateBtn" class="gate-btn" type="submit">Entrar y ver mi precio</button>
         </form>
-        <p id="gateMsg" role="alert" aria-live="polite" style="margin:12px 0 0;min-height:20px;font-size:13px;line-height:1.35;color:#b0472c;"></p>
-        <p style="margin:14px 0 0;font-size:12px;line-height:1.4;color:#7b7062;">Si no tienes clave, pídesela a quien te mandó el correo. La clave queda guardada en este navegador.</p>
+        <p id="gateMsg" class="gate-msg" role="alert" aria-live="polite"></p>
+        <p class="gate-help">Si no tienes clave, pídesela a quien te mandó el correo.</p>
+        <div class="gate-foot"><span class="gate-dot"></span>Datos cifrados · gratis · sin registro</div>
       </div>`;
     return el;
   }
@@ -92,7 +108,7 @@
                 : "No se pudo comprobar la clave. Revisa la conexión."), false);
             input.select();
           })
-          .finally(() => { btn.disabled = false; btn.textContent = "Entrar"; });
+          .finally(() => { btn.disabled = false; btn.textContent = "Entrar y ver mi precio"; });
       });
     }
     if (document.body.firstChild !== gate) document.body.insertBefore(gate, document.body.firstChild);
@@ -116,7 +132,7 @@
     const msg = gate.querySelector("#gateMsg");
     if (msg) {
       msg.textContent = text || "";
-      msg.style.color = busy ? "#4a4339" : "#b0472c";
+      msg.style.color = busy ? "#435249" : "#c2411f";
     }
   }
 

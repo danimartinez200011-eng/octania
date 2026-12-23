@@ -133,7 +133,7 @@ function applyTheme(theme, persist = true) {
     if (label) label.textContent = isDark ? "Día" : "Noche";
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", isDark ? "#0e110f" : "#f2ebdd");
+  if (meta) meta.setAttribute("content", isDark ? "#081310" : "#f4f0e6");
   if (state.data) drawChart(state.data);
   applyMapTheme();
 }
@@ -1363,14 +1363,14 @@ function drawChart(d) {
   for (let k = 0; k <= 4; k++) {
     const v = lo + ((hi - lo) * k) / 4;
     grid.push(`<line x1="${padL}" x2="${W - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`);
-    grid.push(`<text x="${padL - 10}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="${fs(11)}" font-family="ui-monospace,Menlo,Consolas,monospace" fill="${C.muted}">${v.toFixed(2).replace(".", ",")}</text>`);
+    grid.push(`<text x="${padL - 10}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="${fs(11)}" font-family="'DM Mono',ui-monospace,Menlo,Consolas,monospace" fill="${C.muted}">${v.toFixed(2).replace(".", ",")}</text>`);
   }
 
   const ticks = [0, Math.floor((hEnd - 1) / 2), hEnd - 1, n - 1];
   const labels = ticks.map((i, k) => {
     const iso = i < hEnd ? hist[i].d : i === hEnd - 1 ? d.as_of : last.date;
     const anchor = k === 0 ? "start" : k === ticks.length - 1 ? "end" : "middle";
-    return `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="${fs(10)}" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" letter-spacing="1" fill="${C.muted}">${fmtDate(iso, true).toUpperCase()}</text>`;
+    return `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="${fs(10)}" font-family="'Bricolage Grotesque','Segoe UI',Helvetica,Arial,sans-serif" letter-spacing="1" fill="${C.muted}">${fmtDate(iso, true).toUpperCase()}</text>`;
   }).join("");
 
   host.innerHTML = `
@@ -1389,7 +1389,7 @@ function drawChart(d) {
     <line x1="${x(hEnd - 1).toFixed(1)}" x2="${x(hEnd - 1).toFixed(1)}" y1="${padT - 6}" y2="${H - padB}"
           stroke="${C.oxide}" stroke-width="1" stroke-dasharray="2 4" opacity="0.7"/>
     <text x="${(x(hEnd - 1) + 6).toFixed(1)}" y="${padT + 8}" font-size="${fs(9)}"
-          letter-spacing="1.5" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" fill="${C.oxide}">HOY</text>
+          letter-spacing="1.5" font-family="'Bricolage Grotesque','Segoe UI',Helvetica,Arial,sans-serif" fill="${C.oxide}">HOY</text>
     <path d="${fore}" fill="none" stroke="${C.oxide}" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>
     <circle cx="${x(n - 1).toFixed(1)}" cy="${y(last.yhat).toFixed(1)}" r="3.4" fill="${C.oxide}"/>
     ${labels}

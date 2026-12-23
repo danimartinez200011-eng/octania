@@ -1,6 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="OctanIA">
-  <rect width="512" height="512" fill="#1a1712"/>
-  <circle cx="256" cy="256" r="128" fill="none" stroke="#f2ebdd" stroke-width="30"/>
-  <circle cx="256" cy="256" r="52" fill="#b0472c"/>
-  <rect x="256" y="128" width="30" height="72" rx="15" fill="#f2ebdd"/>
+  <defs>
+    <linearGradient id="bgm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#18362B"/>
+      <stop offset="1" stop-color="#091612"/>
+    </linearGradient>
+    <linearGradient id="sparkm" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#D9FF3B"/>
+      <stop offset="1" stop-color="#FFB52E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgm)"/>
+  <g transform="translate(256 256) scale(.82) translate(-256 -256)">
+    <circle cx="244" cy="276" r="112" fill="none" stroke="#F5F1E6" stroke-width="54" stroke-dasharray="602.1 101.6"/>
+    <line x1="252" y1="268" x2="344" y2="176" stroke="#D9FF3B" stroke-width="26" stroke-linecap="round"/>
+    <circle cx="244" cy="276" r="20" fill="#F5F1E6"/>
+    <path d="M388 68 Q395 123 450 130 Q395 137 388 192 Q381 137 326 130 Q381 123 388 68 Z" fill="url(#sparkm)"/>
+    <path d="M388 101 Q391 127 417 130 Q391 133 388 159 Q385 133 359 130 Q385 127 388 101 Z" fill="#F5F1E6" fill-opacity=".92"/>
+    <circle cx="438" cy="84" r="9" fill="#FFB52E"/>
+  </g>
 </svg>

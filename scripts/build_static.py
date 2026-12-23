@@ -128,7 +128,6 @@ def build_forecasts(out: Path, jobs: int, fuels: list[str], zones) -> dict:
     tasks = [(fuel, scope, ccaa, provincia, str(out))
              for fuel in fuels for (scope, ccaa, provincia) in zones]
     results = []
-    ok = err = 0
     t0 = time.time()
     print(f"· Calculando {len(tasks)} previsiones con {jobs} procesos...", flush=True)
     if jobs <= 1:
@@ -138,20 +137,36 @@ def build_forecasts(out: Path, jobs: int, fuels: list[str], zones) -> dict:
         import multiprocessing as mp
         pool = mp.Pool(processes=jobs)
         iterator = pool.imap_unordered(_run_forecast, tasks)
+    by_key: dict[tuple[str, str], dict] = {}
     try:
         for i, r in enumerate(iterator, 1):
-            results.append(r)
-            if r["ok"]:
-                ok += 1
-            else:
-                err += 1
-                print(f"  sin datos: {r['fuel']} {r['key']} ({r['error']})", flush=True)
+            by_key[(r["fuel"], r["key"])] = r
             if i % 12 == 0 or i == len(tasks):
                 print(f"  {i}/{len(tasks)} · {time.time() - t0:.0f} s", flush=True)
     finally:
         if pool is not None:
             pool.close()
             pool.join()
+    # Un fallo suelto (por ejemplo, una lectura a la vez que otro proceso escribe
+    # la caché) no debe dejar una zona sin previsión: se reintenta en serie.
+    failed = [r for r in by_key.values() if not r["ok"]]
+    if failed:
+        print(f"· Reintentando {len(failed)} previsiones sin datos...", flush=True)
+        task_by = {(t[0], _zone_key(t[1], t[2], t[3])): t for t in tasks}
+        for r in failed:
+            task = task_by.get((r["fuel"], r["key"]))
+            if task is None:
+                continue
+            r2 = _run_forecast(task)
+            if r2["ok"]:
+                print(f"  recuperada: {r2['fuel']} {r2['key']}", flush=True)
+            by_key[(r["fuel"], r["key"])] = r2
+    results = list(by_key.values())
+    ok = sum(1 for r in results if r["ok"])
+    err = len(results) - ok
+    for r in results:
+        if not r["ok"]:
+            print(f"  sin datos: {r['fuel']} {r['key']} ({r['error']})", flush=True)
     print(f"· Previsiones: {ok} correctas, {err} sin datos en {time.time() - t0:.0f} s", flush=True)
     return {"ok": ok, "error": err, "errors": [r for r in results if not r["ok"]]}
 
