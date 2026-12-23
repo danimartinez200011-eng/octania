@@ -455,7 +455,7 @@
       as_of: fc.as_of, scope: pick.scope, zona: pick.zona,
       zona_nombre: fc.zona_nombre, zone_change: r(chg, 4),
       zone_direction: pick.scope === "nacional" ? fc.direction : ((fc.points || []).find((p) => p.horizon === horizon) || {}).direction || fc.direction,
-      zone_accuracy: fc.accuracy,
+      zone_accuracy: point ? (point.gate || {}).accuracy : fc.accuracy,
       history, neighbors, forecast, reasons,
       definition: DEFINITION, aviso: AVISO, station_model: model,
     };

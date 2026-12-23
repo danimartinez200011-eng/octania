@@ -479,6 +479,7 @@ code {
   border-bottom: 1px solid var(--ink);
   white-space: nowrap;
 }
+.plazos .flat-note { display: none; }
 .plazos td {
   padding: 11px 12px 10px 0;
   border-bottom: 1px solid var(--rule-soft);
@@ -943,6 +944,13 @@ footer p { font-size: 10.5px; letter-spacing: .04em; color: var(--muted); margin
   .plazos th:nth-child(5), .plazos td:nth-child(5),
   .plazos th:nth-child(6), .plazos td:nth-child(6),
   .plazos th:nth-child(7), .plazos td:nth-child(7) { display: none; }
+  .plazos td .flat-note {
+    display: block;
+    font-family: var(--sans);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
   .stations { min-width: 620px; }
   .stations th:nth-child(5), .stations td:nth-child(5),
   .stations th:nth-child(6), .stations td:nth-child(6) { display: table-cell; }

@@ -292,8 +292,9 @@ function renderStatus() {
     p.fecha ? `${fmtDate(p.fecha, true)} · ${fmtNum(p.estaciones, 0)} estaciones` : "sin datos",
     p.disponible ? "ok" : "warn"));
   parts.push(chip("Prensa", `${n.n || 0} titulares · ${fmtAgo(n.fetched_at)}`, n.n ? "ok" : "warn"));
+  const marketState = m.stale ? "respaldo diario" : (window.OCTANIA_STATIC ? "último cálculo" : "en vivo");
   parts.push(chip("Mercado",
-    m.fetched_at ? `${m.stale ? "respaldo diario" : "en vivo"} · ${fmtAgo(m.fetched_at)}` : "sin conexión",
+    m.fetched_at ? `${marketState} · ${fmtAgo(m.fetched_at)}` : "sin conexión",
     m.ok ? "ok" : "warn"));
   const dias = (s.history && s.history.dias) || mod.dias || 0;
   parts.push(chip("Modelo", `${dias} días de historia · ${fmtAgo(mod.updated_at)}`,
@@ -323,7 +324,7 @@ function renderLiveLearn() {
   const a = state.accuracy;
   if (!host || !a) return;
   if (window.OCTANIA_STATIC) {
-    host.innerHTML = `<h3>Aprendizaje en vivo</h3><p class="hint">En esta versión estática no se guardan predicciones propias. El acierto publicado arriba sale de la validación caminante con datos históricos.</p>`;
+    host.innerHTML = `<h3>Aprendizaje</h3><p class="hint">En esta versión estática no se guardan predicciones propias. El acierto publicado arriba sale de la validación caminante con datos históricos.</p>`;
     return;
   }
   const f = a[state.fuel] || {};
@@ -495,7 +496,7 @@ function renderTable(d) {
       <td>${HLABEL[p.horizon] || p.horizon + " días"}</td>
       <td>${fmtDate(p.date, true)}</td>
       <td><b>${eur(p.yhat)}</b></td>
-      <td class="${cls}">${sign(p.change)} €</td>
+      <td class="${cls}">${sign(p.change)} €${p.direction === "igual" ? '<span class="flat-note">Se queda igual</span>' : ""}</td>
       <td>${p.lo.toFixed(3).replace(".", ",")} – ${p.hi.toFixed(3).replace(".", ",")}</td>
       <td>${num1(m.mape)} %</td>
       <td title="${esc(acc)}">${word}${p.direction === "igual" ? "" : " · " + num1(g.accuracy) + " %"}</td>
@@ -1192,6 +1193,16 @@ function renderStats(d) {
   $("stats").innerHTML = rows
     .map(([v, k]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`)
     .join("");
+  const dh = $("definitionHint");
+  if (dh) {
+    dh.innerHTML = m.hit2 != null
+      ? `<strong>Acierto verificado:</strong> ${num1(m.hit2)} % de los días en que el
+         precio real quedó a ±0,02 €/L de la previsión, medido fuera de muestra. No es el
+         precio exacto de una gasolinera.`
+      : `<strong>Acierto verificado:</strong> porcentaje de días en que el precio real
+         quedó a ±0,02 €/L de la previsión, medido fuera de muestra. No es el precio
+         exacto de una gasolinera.`;
+  }
   const hint = $("gateHint");
   if (hint && g.cut != null) {
     hint.innerHTML = g.met
@@ -1451,10 +1462,13 @@ $("refresh").onclick = async (e) => {
   }
 };
 
-/* App instalable: service worker y botón de instalación del navegador. */
-if (!window.OCTANIA_STATIC && "serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+/* App instalable: service worker y botón de instalación del navegador.
+   En el sitio estático el service worker vive en la raíz de la web (junto a
+   index.html) y usa rutas relativas para funcionar en /repo/ de GitHub Pages. */
+if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    const swUrl = window.OCTANIA_STATIC ? "sw.js" : "/sw.js";
+    navigator.serviceWorker.register(swUrl).catch(() => {});
   });
 }
 window.addEventListener("beforeinstallprompt", (e) => {

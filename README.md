@@ -3,6 +3,10 @@
 Previsión del precio medio de la gasolina y el diésel en España a **1, 2, 3, 7 y 14 días**.
 Gratis, sin registro, sin claves de API y sin base de datos externa.
 
+La versión publicada en GitHub Pages es **privada**: se abre con el enlace que
+lleva la clave (`#k=...`). Sin clave solo se ve la pantalla de acceso. Ver
+«Publicar gratis (sitio estático en GitHub Pages)» más abajo.
+
 > **Estimación, no una seguridad del 100 %.** Todas las cifras son una previsión con
 > margen de error. No es asesoramiento financiero y no garantiza el precio de ninguna
 > gasolinera.
@@ -192,16 +196,42 @@ hosting de backend. La versión pública es un **sitio estático** generado a pa
 la app:
 
 - `scripts/build_static.py` calcula las previsiones y los paquetes de gasolineras y
-escribe el sitio en `dist/`.
+escribe el sitio en `dist/`. Si falta el Ministerio, descarga la hoja oficial
+del Geoportal de Precios de Carburantes (`app/geoportal.py`). Alarga la serie
+con las medias diarias reales de `data/hist/` y reconstruye la extensión.
 - `app/static/static_api.js` hace que la web funcione sin servidor Python.
-- `.github/workflows/pages.yml` reconstruye y publica el sitio cada día a las 04:17
-UTC en GitHub Pages.
+- `app/static/access.js` y el cifrado AES-GCM de `build_static.py` protegen los
+datos con una clave. El enlace privado es `https://<usuario>.github.io/<repo>/#k=<clave>`;
+sin clave solo se ve la pantalla de acceso. Los JSON antiguos sin cifrar no se
+publican y `robots.txt` bloquea a los buscadores.
+- El service worker (`app/static/sw.js`) usa rutas relativas, funciona en la
+subcarpeta de GitHub Pages y permite instalar la app desde el navegador. Las
+previsiones no se guardan en la caché: se piden siempre a la red.
+- `.github/workflows/pages.yml` reconstruye y publica el sitio cada 4 horas
+(04:17, 08:17, 12:17, 16:17, 20:17 y 00:17 UTC) en GitHub Pages. El paso de
+latido reintenta el empuje y no bloquea la publicación si falla.
+
+### Acceso privado y secreto
+
+El flujo de trabajo lee la clave de `OCTANIA_SITE_KEY` (secreto del repositorio:
+**Settings → Secrets and variables → Actions**). Si el secreto falta, la
+compilación falla a propósito y no publica datos sin cifrar. La clave se deriva
+con PBKDF2-SHA256 (120.000 iteraciones) y cada JSON se cifra con AES-256-GCM.
+
+Para rotar la clave, cambia el valor del secreto y lanza **Run workflow**. El
+enlace nuevo será `...#k=<clave nueva>`; la clave vieja deja de abrir los datos
+nuevos (el navegador pedirá la clave otra vez).
 
 Pasos y detalles en [`DEPLOY_FREE.md`](DEPLOY_FREE.md). Para probar en local:
 
 ```bash
+# Sitio abierto (solo para desarrollo)
 python -m scripts.build_static --out dist --jobs 8
 python -m http.server 8080 --directory dist
+
+# Sitio con acceso privado (igual que en GitHub Pages)
+OCTANIA_SITE_KEY="mi-clave-larga" python -m scripts.build_static --out dist --jobs 8
+# abrir http://127.0.0.1:8080/#k=mi-clave-larga
 ```
 
 ## Estructura
@@ -215,13 +245,15 @@ app/
   zone_anchor.py  ancla nacional walk-forward (19 años + histórico reciente)
   station_gbm.py  carga LightGBM, predice por estación y da probabilidades
   sources.py    descarga y caché (MITECO, FRED, 12 medios RSS y Google News)
+  geoportal.py  descarga alternativa de precios (hoja oficial del Geoportal)
   market.py     Brent y euro-dólar en vivo (Yahoo Finance, respaldo FRED)
   features.py   las 38 variables del modelo
   model.py      ridge, pérdida robusta, mezcla y validación caminante
   service.py    orquesta: predice, guarda, aprende
   db.py         SQLite (predicciones, aciertos, noticias)
   server.py     FastAPI
-  static/       interfaz (HTML, CSS, JS sin frameworks, Leaflet copiado en static/vendor/)
+  static/       interfaz (HTML, CSS, JS sin frameworks, Leaflet copiado en static/vendor/,
+                access.js para la clave y sw.js para instalar la app)
 experiments/lab.py  búsqueda de la mejor configuración
 experiments/GBM.md  resultados medidos del modelo de árboles
 experiments/ANALISIS_MODELO.md  notas del análisis, saltos fiscales y límites

@@ -177,8 +177,9 @@
       showGate("Este navegador no permite abrir el acceso privado. Prueba con otro navegador o abre el enlace con https.", false);
       return;
     }
+    // La clave del enlace no se guarda hasta comprobarla; así un enlace
+    // equivocado no borra la clave buena que ya hubiera en el navegador.
     let key = hashKey();
-    if (key) saveKey(key);
     if (!key) key = savedKey();
     if (!key) {
       showGate("Escribe la clave que te han enviado por correo.", false);
@@ -189,7 +190,7 @@
       await unlock(key);
     } catch (err) {
       if (err && err.name === "OperationError") {
-        try { localStorage.removeItem(STORE); } catch (e) { /* nada */ }
+        try { if (localStorage.getItem(STORE) === key) localStorage.removeItem(STORE); } catch (e) { /* nada */ }
         showGate("La clave de este enlace no es correcta. Escribe la clave que te han enviado.", false);
       } else {
         showGate("No se pudo comprobar la clave. Revisa la conexión e inténtalo otra vez.", false);

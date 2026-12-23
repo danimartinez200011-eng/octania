@@ -275,7 +275,7 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
         "recommendation": rec,
         "live": live,
         "sources": [
-            {"name": "MITECO · Geoportal de carburantes (vía puntomuerto.es)",
+            {"name": "MITECO · Geoportal de Precios de Carburantes y serie histórica de puntomuerto.es",
              "url": "https://geoportalgasolineras.es/"},
             {"name": "Brent y EUR/USD · FRED (Reserva Federal de San Luis)",
              "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU"},

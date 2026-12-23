@@ -322,6 +322,8 @@ def _copy_site(out: Path, locked: bool = False) -> None:
     # Textos que en la versión estática no deben prometer "en vivo".
     html = html.replace("Prensa y mercado en vivo", "Prensa y mercado")
     html = html.replace('aria-label="Mercado en vivo"', 'aria-label="Mercado"')
+    html = html.replace('<i class="live-dot" aria-hidden="true"></i>EN VIVO</span>',
+                        '<i class="live-dot" aria-hidden="true"></i>ÚLTIMA ACTUALIZACIÓN</span>')
     html = html.replace("euro-dólar en vivo de Yahoo Finance", "euro-dólar de Yahoo Finance")
     html = html.replace("Edición gratuita · sin registro · datos en vivo",
                         "Edición gratuita · sin registro · datos oficiales")
@@ -336,10 +338,11 @@ def _copy_site(out: Path, locked: bool = False) -> None:
         html,
         flags=re.S,
     )
-    html = html.replace(
-        "Edición gratuita · sin registro · datos en vivo",
-        "Edición gratuita · sin registro · se actualiza cada 4 horas",
-    )
+    # Referencias a ficheros internos del repositorio que un visitante no ve.
+    html = re.sub(r";\s*ver\s*<code>experiments/GBM\.md</code>",
+                  ", según el informe técnico del modelo", html)
+    html = re.sub(r"están en\s*<code>experiments/GBM\.md</code>",
+                  "están en el informe técnico del modelo", html)
     html = html.replace(
         "abiertos y Google News · se actualiza solo cada 15 minutos · instalable como app.",
         "abiertos y Google News · se actualiza solo cada 4 horas · instalable como app.",
@@ -371,11 +374,20 @@ def _copy_site(out: Path, locked: bool = False) -> None:
     data = json.loads(man.read_text(encoding="utf-8"))
     data["start_url"] = "."
     data["scope"] = "."
+    data["description"] = str(data.get("description", "")).replace(
+        "mercado en vivo", "mercado")
     for icon in data.get("icons", []):
         icon["src"] = str(icon.get("src", "")).lstrip("/")
     man.unlink()
     (out / "manifest.webmanifest").write_text(
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Service worker en la raíz del sitio: usa rutas relativas y funciona en
+    # una subcarpeta (/octania/) de GitHub Pages. En /static/ no hace falta.
+    shutil.copyfile(STATIC / "sw.js", out / "sw.js")
+    sw_copy = out / "static" / "sw.js"
+    if sw_copy.exists():
+        sw_copy.unlink()
 
     (out / ".nojekyll").write_text("", encoding="utf-8")
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
