@@ -387,7 +387,7 @@
     /* Motivos (mismo texto que el servidor) */
     const reasons = [];
     const plazo_txt = horizon === 1 ? "1 día" : `${horizon} días`;
-    reasons.push(`La previsión de ${fc.zona_nombre} para dentro de ${plazo_txt} es ${n3(chg)} €/L (${chg > 0 ? "sube" : chg < 0 ? "baja" : "estable"}).`);
+    reasons.push(`La previsión de ${fc.zona_nombre} para dentro de ${plazo_txt} es ${n3(chg)} €/L (${chg > 0 ? "sube" : chg < 0 ? "baja" : "se queda igual"}).`);
     if (row.pred_expected != null) {
       reasons.push(`Precio esperado de esta estación a ${plazo_txt}: ${mag3(row.pred_expected)} €/L (${n4(row.expected_change || 0)} €/L). El precio más probable (moda) es ${mag3(row.pred)} €/L, con un ${row.confidence || 0} % de confianza en esa opción.`);
     }

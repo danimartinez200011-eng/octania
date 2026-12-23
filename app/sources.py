@@ -252,7 +252,7 @@ def load_dump(force: bool = False) -> dict:
     funcionando con los precios conocidos.
     """
     path = DATA / "dump.json"
-    if not force and _fresh(path, 0.5):
+    if not force and _fresh(path, 2.0):
         try:
             cached = json.loads(path.read_text(encoding="utf-8"))
             if _dump_ok(cached):
@@ -260,7 +260,7 @@ def load_dump(force: bool = False) -> dict:
         except Exception:
             pass
     with _DUMP_LOCK:
-        if not force and _fresh(path, 0.5):
+        if not force and _fresh(path, 2.0):
             try:
                 cached = json.loads(path.read_text(encoding="utf-8"))
                 if _dump_ok(cached):
@@ -323,7 +323,7 @@ def _current_ok(cur) -> bool:
 def load_current(force: bool = False) -> dict:
     """Media de hoy por ámbito: España, cada comunidad y cada provincia."""
     path = DATA / "current.json"
-    if not force and _fresh(path, 0.5):
+    if not force and _fresh(path, 2.0):
         try:
             cur = json.loads(path.read_text(encoding="utf-8"))
             if _current_ok(cur):

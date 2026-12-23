@@ -448,7 +448,7 @@ def station_detail(station_id: str, fuel: str = "g95e5", horizon: int = 14,
     chg = float(res["change"])
     reasons.append(
         f"La previsión de {res['zona_nombre']} para dentro de {plazo_txt} es "
-        f"{n3(chg)} €/L ({'sube' if chg > 0 else 'baja' if chg < 0 else 'estable'}).")
+        f"{n3(chg)} €/L ({'sube' if chg > 0 else 'baja' if chg < 0 else 'se queda igual'}).")
     if row.get("pred_expected") is not None:
         pe = f"{float(row['pred_expected']):.3f}".replace(".", ",")
         pc = f"{float(row['pred']):.3f}".replace(".", ",")
