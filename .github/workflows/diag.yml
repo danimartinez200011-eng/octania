@@ -1,0 +1,35 @@
+name: diag
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  net:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probar fuentes
+        run: |
+          python - <<'PY'
+          import time, urllib.request, json
+          UA={"User-Agent":"OctanIA/1.0 (proyecto personal, datos publicos MITECO)"}
+          urls = [
+            ("current", "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"),
+            ("hist22", "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/22-12-2026"),
+            ("serie", "https://puntomuerto.es/api/gasolineras/serie?ambito=nacional&dias=8000"),
+            ("fred", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"),
+          ]
+          for name,u in urls:
+              t=time.time()
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=45)
+                  b=r.read()
+                  extra=""
+                  if name in ("current","hist22"):
+                      j=json.loads(b); extra=f"Fecha={j.get('Fecha')} n={len(j.get('ListaEESSPrecio',[]))}"
+                  elif name=="serie":
+                      j=json.loads(b); extra=f"last={j['series'][0]['puntos'][-1]}"
+                  print(name, r.status, len(b), round(time.time()-t,1), extra, flush=True)
+              except Exception as e:
+                  print(name, "ERR", repr(e)[:300], round(time.time()-t,1), flush=True)
+          PY
