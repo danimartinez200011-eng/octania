@@ -78,7 +78,7 @@ def _emblem(x: float, y: float, size: float) -> str:
 
 
 def main() -> None:
-    bold = _font("bricolage.woff2", {"wght": 800, "opsz": 72})
+    bold = _font("instrumentsans.woff2", {"wght": 700})
     italic = _font("instrument-italic.woff2")
 
     size_name = 110.0
@@ -86,7 +86,7 @@ def main() -> None:
     base_y = 99.0
     x0 = 154.0
 
-    d_octan, w_octan = _text_path(bold, "Octan", size_name, tracking=-2.6)
+    d_octan, w_octan = _text_path(bold, "Octan", size_name, tracking=-3.4)
     x_ia = x0 + w_octan + 15.0
     d_ia, w_ia = _text_path(italic, "IA", size_ia, tracking=-2.0)
     total_w = x_ia + w_ia + 14.0

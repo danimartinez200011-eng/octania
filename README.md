@@ -11,7 +11,7 @@ lleva la clave (`#k=...`). Sin clave solo se ve la pantalla de acceso. Ver
 > margen de error. No es asesoramiento financiero y no garantiza el precio de ninguna
 > gasolinera.
 
-- Interfaz web con identidad propia («aguja y chispa»): **tema de día y de noche**, tarjetas grandes, números protagonistas, tipografía editorial (Bricolage Grotesque, Instrument Serif y DM Mono, autoalojadas con licencia OFL), cinta de mercado, estado de frescura de los datos y ficha por gasolinera en `http://127.0.0.1:8077`
+- Interfaz web con identidad propia («aguja y chispa»): **tema de día y de noche**, tarjetas grandes, números protagonistas, tipografía editorial serena (Instrument Serif, Instrument Sans y DM Mono, autoalojadas con licencia OFL), cinta de mercado, estado de frescura de los datos y ficha por gasolinera en `http://127.0.0.1:8077`
 - **Marca OctanIA**: emblema de una «O» con aguja de medidor y chispa, logotipo completo en `app/static/logo-octania.svg` y juego de iconos (SVG y PNG 192, 512, maskable y Apple)
 - **App instalable (PWA)** con manifiesto, iconos y service worker: se puede añadir a la pantalla de inicio y abrir sin conexión con la última previsión guardada
 - **Mapa de gasolineras** (Leaflet y OpenStreetMap, sin claves y copiado dentro de la app): puntos de la zona coloreados de verde (más barata) a rojo (más cara); al tocar uno se ve su precio, su precio esperado y sus probabilidades, y se abre su ficha. La ficha incluye un mapa de la estación con sus competidoras cercanas y un botón «Cómo llegar» (Google Maps)
