@@ -53,7 +53,7 @@
   --surface-2: #efeae0;
   --ink: #19211c;
   --ink-soft: #3c4640;
-  --muted: #77817a;
+  --muted: #5f6a63;
   --line: #e2dccf;
   --line-strong: #19211c;
   --brand: #153328;
@@ -429,7 +429,7 @@ html[data-theme="light"] .datestamp::first-line { color: var(--ink); }
 .tape-item .up { color: var(--coral); }
 .tape-item .down { color: var(--emerald); }
 .tape-item .flat { color: var(--muted); }
-.tape-right { margin-left: auto; color: var(--muted); opacity: .8; }
+.tape-right { margin-left: auto; color: var(--muted); }
 
 /* ----------------------------------------------------------- barra estado */
 .statusbar { background: transparent; border-bottom: 0; }
@@ -1430,12 +1430,12 @@ body.modal-open { overflow: hidden; }
 .gate-mark { width: 46px; height: 46px; border-radius: 13px; flex: none; box-shadow: 0 10px 22px -14px rgba(8, 25, 19, .55); }
 .gate-word { font-family: var(--sans); font-weight: 650; font-size: 25px; letter-spacing: -.035em; line-height: 1; color: #19211c; }
 .gate-word span { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.22em; letter-spacing: -.01em; background: none; color: inherit; border-radius: 0; padding: 0; margin-left: 1px; display: inline-block; line-height: .95; }
-.gate-sub { font-family: var(--sans); font-size: 11.5px; letter-spacing: .01em; text-transform: none; color: #77817a; margin-top: 4px; display: block; }
+.gate-sub { font-family: var(--sans); font-size: 11.5px; letter-spacing: .01em; text-transform: none; color: #5f6a63; margin-top: 4px; display: block; }
 .gate-kicker { font-family: var(--sans); font-size: 11px; font-weight: 550; letter-spacing: .1em; text-transform: uppercase; color: #b24a2b; margin: 0 0 12px; }
 .gate-title { font-family: var(--serif); font-weight: 400; font-size: 46px; line-height: .95; letter-spacing: -.025em; margin: 0 0 14px; color: #19211c; }
 .gate-title em { font-style: italic; color: #b24a2b; }
 .gate-text { font-size: 14.5px; line-height: 1.62; color: #3c4640; margin: 0 0 22px; }
-.gate-form label { display: block; font-family: var(--sans); font-size: 11px; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; color: #77817a; margin-bottom: 7px; }
+.gate-form label { display: block; font-family: var(--sans); font-size: 11px; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; color: #5f6a63; margin-bottom: 7px; }
 .gate-input {
   width: 100%;
   box-sizing: border-box;
@@ -1468,7 +1468,7 @@ body.modal-open { overflow: hidden; }
 .gate-btn:hover { background: #1d4234; border-color: #1d4234; }
 .gate-btn:disabled { opacity: .6; cursor: wait; }
 .gate-msg { margin: 12px 0 0; min-height: 18px; font-family: var(--sans); font-size: 13px; line-height: 1.45; color: #b24a2b; }
-.gate-help { margin: 16px 0 0; font-family: var(--sans); font-size: 12px; line-height: 1.55; color: #77817a; }
+.gate-help { margin: 16px 0 0; font-family: var(--sans); font-size: 12px; line-height: 1.55; color: #5f6a63; }
 .gate-foot {
   display: flex;
   align-items: center;
@@ -1480,7 +1480,7 @@ body.modal-open { overflow: hidden; }
   font-size: 11px;
   letter-spacing: .01em;
   text-transform: none;
-  color: #77817a;
+  color: #5f6a63;
 }
 .gate-dot { width: 5px; height: 5px; border-radius: 50%; background: #1f6b52; flex: none; }
 
@@ -1574,6 +1574,7 @@ body.modal-open { overflow: hidden; }
   .check { justify-self: start; }
   .tablewrap { border-radius: 12px; }
   .plazos { min-width: 0; }
+  .regions td:first-child::after { content: " →"; color: var(--coral); font-weight: 600; }
   .plazos th, .plazos td { padding-left: 7px; padding-right: 7px; }
   .plazos th { font-size: 8.5px; letter-spacing: .03em; white-space: normal; vertical-align: bottom; line-height: 1.3; padding-top: 10px; padding-bottom: 8px; }
   .plazos td { font-size: 10.5px; padding-top: 11px; padding-bottom: 11px; }

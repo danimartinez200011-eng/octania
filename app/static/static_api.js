@@ -151,7 +151,7 @@
         text: `Probabilidad de bajada ${row.prob_down.toFixed(0)} %. Precio esperado: ${expTxt} €/L menos (${saving} € en 50 L). Si puedes, reposta más adelante.` };
     }
     return { action: "igual", label: "Se queda igual",
-      text: `Probabilidad de que se quede igual ${row.prob_stay.toFixed(0)} %. Cambio esperado: ${expTxt} €/L; el precio se queda igual; no hay prisa.` };
+      text: `Probabilidad de que se quede igual ${row.prob_stay.toFixed(0)} %. Cambio esperado: ${n3(row.expected_change)} €/L; no hay prisa.` };
   }
 
   function baseOf(st, bundle) {
@@ -387,7 +387,7 @@
     /* Motivos (mismo texto que el servidor) */
     const reasons = [];
     const plazo_txt = horizon === 1 ? "1 día" : `${horizon} días`;
-    reasons.push(`La previsión de ${fc.zona_nombre} para dentro de ${plazo_txt} es ${n3(chg)} €/L (${chg > 0 ? "sube" : chg < 0 ? "baja" : "se queda igual"}).`);
+    reasons.push(`La previsión de ${fc.zona_nombre} dentro de ${plazo_txt} es ${n3(chg)} €/L (${chg > 0 ? "sube" : chg < 0 ? "baja" : "se queda igual"}).`);
     if (row.pred_expected != null) {
       reasons.push(`Precio esperado de esta estación a ${plazo_txt}: ${mag3(row.pred_expected)} €/L (${n4(row.expected_change || 0)} €/L). El precio más probable (moda) es ${mag3(row.pred)} €/L, con un ${row.confidence || 0} % de confianza en esa opción.`);
     }

@@ -34,7 +34,16 @@ let lastFocus = null;
 const $ = (id) => document.getElementById(id);
 const eur = (v) => (v == null ? "—" : v.toFixed(3).replace(".", ",") + " €");
 const num1 = (v) => (v == null ? "—" : v.toFixed(1).replace(".", ","));
-const sign = (v) => (v >= 0 ? "+" : "") + v.toFixed(3).replace(".", ",");
+const sign = (v) => {
+  if (v == null || !isFinite(v)) return "—";
+  const r = Math.abs(v) < 0.0005 ? 0 : v;
+  return (r > 0 ? "+" : "") + r.toFixed(3).replace(".", ",");
+};
+const pctTxt = (v) => {
+  if (v == null || !isFinite(v)) return "—";
+  const r = Math.abs(v) < 0.05 ? 0 : v;
+  return (r > 0 ? "+" : "") + r.toFixed(1).replace(".", ",");
+};
 const expPrice = (s) => (s.pred_expected != null ? s.pred_expected : s.pred);
 const expChange = (s) => (s.expected_change != null ? s.expected_change : s.pred_change);
 const PAGE = 150;
@@ -46,9 +55,12 @@ const fmtDist = (km) => (km == null ? "—"
   : km < 1 ? Math.round(km * 1000) + " m" : km.toFixed(1).replace(".", ",") + " km");
 
 const HLABEL = { 1: "Mañana", 2: "Pasado", 3: "En 3 días", 7: "En 1 semana", 14: "En 2 semanas" };
+const SEGMENT = { abanderada: "Abanderada", low_cost: "Low-cost", hipermercado: "Hipermercado",
+  cooperativa: "Cooperativa", independiente: "Independiente" };
 
 const fmtDate = (iso, short = false) => {
   const d = new Date(iso + "T00:00:00");
+  if (!iso || isNaN(d)) return "—";
   return d.toLocaleDateString("es-ES", short
     ? { day: "numeric", month: "short" }
     : { day: "numeric", month: "long", year: "numeric" });
@@ -301,7 +313,9 @@ function renderStatus() {
     dias ? "ok" : "warn"));
   if (window.OCTANIA_STATIC) {
     const st = s.static || {};
-    parts.push(chip("Actualización", `cada 4 horas · versión del ${fmtWhen(st.built_at)}`, "ok"));
+    const built = st.built_at
+      ? `${fmtDate(String(st.built_at).slice(0, 10), true)} · ${fmtWhen(st.built_at)}` : "—";
+    parts.push(chip("Actualización", `cada 4 horas · versión del ${built}`, "ok"));
   } else {
     parts.push(chip("Actualización",
       sch.enabled ? `automática cada ${fmtNum(sch.interval_minutes, 0)} min` : "manual",
@@ -474,7 +488,7 @@ function renderHero(d) {
   const arrow = cls === "up" ? "▲" : cls === "down" ? "▼" : "■";
   const g = p.gate || {};
   $("delta14").className = "delta " + cls;
-  $("delta14").textContent = `${arrow} ${sign(p.change)} € · ${(p.change_pct >= 0 ? "+" : "") + p.change_pct.toFixed(1).replace(".", ",")} %`
+  $("delta14").textContent = `${arrow} ${sign(p.change)} € · ${pctTxt(p.change_pct)} %`
     + (cls === "flat" ? " · se queda igual" : "");
   $("band14").textContent = `Banda del 90 %: ${p.lo.toFixed(3).replace(".", ",")} – ${eur(p.hi)}`
     + (g.accuracy != null ? ` · acierto ${num1(g.accuracy)} %` : "");
@@ -587,7 +601,7 @@ function renderZone() {
         <span class="addr">${esc(s.provincia)}${s.cp ? " · " + esc(s.cp) : ""}</span></td>
       <td><b>${eur(s.price)}</b></td>
       <td class="${cls}">${eur(pexp)}${modeNote}</td>
-      <td class="${cls}">${sign(echange)} €<span class="addr">${(pct >= 0 ? "+" : "") + pct.toFixed(1).replace(".", ",")} %${propia}</span></td>
+      <td class="${cls}">${sign(echange)} €<span class="addr">${pctTxt(pct)} %${propia}</span></td>
       <td>${probCell(s)}</td>
     </tr>`;
   }).join("");
@@ -600,15 +614,20 @@ function renderZone() {
 
   const acc = z.accuracy != null ? ` El listón acierta el ${num1(z.accuracy)} % de las veces.` : "";
   const sm = z.station_model || {};
-  const propio = sm.con_modelo
-    ? ` Cada una tiene su propio precio esperado, su precio más probable y sus probabilidades (baja / igual / sube); ${sm.estaciones_con_modelo || 0} con modelo.`
+  const conModelo = (z.stations || []).filter((s) => s.prob_up != null).length;
+  const propio = sm.con_modelo && conModelo
+    ? ` Cada una tiene su propio precio esperado, su precio más probable y sus probabilidades (baja / igual / sube); ${fmtNum(conModelo, 0)} con modelo.`
     : "";
   const acc3 = sm.accuracy3 != null
     ? ` En prueba acierta baja/igual/sube el ${num1(sm.accuracy3)} % de las veces`
       + (sm.base_majority != null ? ` (la clase más frecuente sola acierta el ${num1(sm.base_majority)} %).` : ".") : "";
   const alta = sm.alta_conf_accuracy != null
     ? ` El clasificador bruto daba 85 % o más en el ${num1(sm.alta_conf_pct)} % de los casos y su acierto medido era ${num1(sm.alta_conf_accuracy)} %; las probabilidades que se muestran ya están ajustadas a ese acierto real.` : "";
-  $("stationsMeta").innerHTML = `<b>${esc(z.zona_nombre)}</b> · ${fmtNum(rows.length, 0)} gasolineras con ${esc(z.label.toLowerCase())}`
+  const filtrado = !!(find || state.only24h);
+  const cuenta = filtrado
+    ? `${fmtNum(rows.length, 0)} de ${fmtNum(z.stations.length, 0)}`
+    : fmtNum(rows.length, 0);
+  $("stationsMeta").innerHTML = `<b>${esc(z.zona_nombre)}</b> · ${cuenta} gasolineras con ${esc(z.label.toLowerCase())}`
     + ` · precio oficial del ${fmtDate(z.updated)}`
     + (z.mean != null ? ` · media ${eur(z.mean)}` : "")
     + ` · cambio de la zona ${sign(change)} €/l. ${propio}${acc3}${alta}${acc}`;
@@ -680,6 +699,7 @@ function destroyModalMap() {
 }
 
 function closeStation() {
+  stationSeq++;
   destroyModalMap();
   $("stationModal").hidden = true;
   document.body.classList.remove("modal-open");
@@ -750,6 +770,14 @@ function renderStation(d) {
   const echange = expChange(st);
   const cls = echange > 0 ? "up" : echange < 0 ? "down" : "flat";
   const hlab = HLABEL[d.horizon] || `${d.horizon} días`;
+  const brandTxt = st.brand || "Independiente";
+  const segTxt = SEGMENT[st.segment] || st.segment || "Independiente";
+  const brandSeg = norm(brandTxt) === norm(segTxt)
+    ? esc(brandTxt) : `${esc(brandTxt)} · ${esc(segTxt)}`;
+  const nbCount = (d.neighbors || []).length;
+  const nbHint = nbCount
+    ? `Punto rojo: esta gasolinera. Puntos verdes: las ${nbCount} más cercanas. Toca un punto para ver su ficha.`
+    : "Punto rojo: esta gasolinera.";
   const reco = st.recommendation || {};
   const hist = (d.history || []).map((x) => x.v);
   const hmin = hist.length ? Math.min(...hist) : 0;
@@ -808,9 +836,9 @@ function renderStation(d) {
     <h3 id="modalTitle" class="modal-title">${esc(st.rotulo || "Sin rótulo")}</h3>
     <p class="modal-addr">${esc(addrParts.join(" · "))}</p>
     <div class="modal-grid">
-      <div><span class="label">Precio hoy</span><div class="big sm">${eur(st.price)}</div><span class="sub">${esc(st.brand || "Independiente")} · ${esc(st.segment || "independiente")}</span></div>
+      <div><span class="label">Precio hoy</span><div class="big sm">${eur(st.price)}</div><span class="sub">${brandSeg}</span></div>
       <div><span class="label">${hlab} · precio esperado</span><div class="big sm" id="modalPred">${eur(pexp)}</div>
-        <div class="delta ${cls}">${sign(echange)} € · ${pct >= 0 ? "+" : ""}${pct.toFixed(1).replace(".", ",")} %</div></div>
+        <div class="delta ${cls}">${sign(echange)} € · ${pctTxt(pct)} %</div></div>
       <div><span class="label">Precio más probable</span><div class="big sm">${eur(st.pred)}</div>
         <span class="sub">${st.confidence || 0} % (${esc(st.confidence_label || "")}) · banda ${lo}–${hi} €</span></div>
     </div>
@@ -836,7 +864,7 @@ function renderStation(d) {
     </div>
     ${hasMap ? `<h4>Mapa · esta gasolinera y sus vecinas</h4>
     <div id="modalMap" class="map modal-map" role="application" aria-label="Mapa de esta gasolinera y sus competidoras cercanas"></div>
-    <p class="hint">Punto rojo: esta gasolinera. Puntos verdes: las ${(d.neighbors || []).length} más cercanas. Toca un punto para ver su ficha.</p>` : ""}
+    <p class="hint">${nbHint}</p>` : ""}
     <div class="reco modal-reco" data-action="${esc(reco.action || "igual")}">
       <div class="reco-title">${esc(reco.label || "Se queda igual")}</div>
       <p class="reco-text">${esc(reco.text || "")}</p>
@@ -951,7 +979,9 @@ function renderMap(rows) {
       ? ` El mapa muestra ${MAXM} de ${pts.length}: usa Buscar para acotar.` : "";
     hint.textContent = pts.length
       ? `Toca un punto para ver su precio y abrir la ficha. Verde = más barata y rojo = más cara entre las ${shown.length} que se ven.${extra}`
-      : "No hay gasolineras con coordenadas para esta búsqueda.";
+      : (rows.length
+        ? "No hay gasolineras con coordenadas para esta búsqueda."
+        : "No hay gasolineras que coincidan con la búsqueda o el filtro.");
   }
   const sig = zoneKey() + "|" + state.horizon + "|" + state.only24h + "|" + state.search;
   if (latlngs.length && state.mapFilterSig !== sig) {
