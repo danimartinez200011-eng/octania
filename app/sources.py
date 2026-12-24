@@ -209,6 +209,23 @@ def _dump_from_hist() -> dict | None:
         files = sorted(HIST_DIR.glob("*.json.gz"))
     except Exception:
         return None
+    # Días antiguos del histórico no guardaban dirección ni municipio. Si al
+    # día elegido le faltan, se completan con el histórico más reciente que
+    # sí los tenga (así nunca se pierden en la web).
+    addr: dict[str, dict] = {}
+    newer = list(reversed(files))[:10]
+    for path in newer:
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") as fh:
+                day = json.load(fh)
+        except Exception:
+            continue
+        if not isinstance(day, dict) or len(day) < 100:
+            continue
+        for sid, d in day.items():
+            if sid not in addr and any(d.get(k) for k in
+                                       ("localidad", "direccion", "cp", "horario")):
+                addr[sid] = d
     for path in reversed(files):
         try:
             with gzip.open(path, "rt", encoding="utf-8") as fh:
@@ -219,15 +236,18 @@ def _dump_from_hist() -> dict | None:
             continue
         items = []
         for sid, d in day.items():
+            extra = addr.get(sid) or {}
+            def field(key: str) -> str:
+                return (d.get(key) or extra.get(key) or "").strip()
             item = {
                 "IDEESS": sid,
                 "Rótulo": d.get("rotulo", ""),
-                "Dirección": d.get("direccion", ""),
-                "Municipio": d.get("localidad", ""),
-                "C.P.": d.get("cp", ""),
+                "Dirección": field("direccion"),
+                "Municipio": field("localidad"),
+                "C.P.": field("cp"),
                 "IDProvincia": d.get("prov", ""),
                 "IDCCAA": d.get("ccaa", ""),
-                "Horario": d.get("horario", ""),
+                "Horario": field("horario"),
                 "Latitud": num(d.get("lat")),
                 "Longitud (WGS84)": num(d.get("lng")),
             }

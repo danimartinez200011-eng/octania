@@ -137,5 +137,44 @@ class TestNoticias(unittest.TestCase):
         self.assertEqual(sig["energy"], 1)
 
 
+class TestVolcadoDesdeHistorico(unittest.TestCase):
+    def test_recupera_direccion_y_municipio(self):
+        import gzip
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from app import station_model
+
+        def dia(n, con_dir):
+            out = {}
+            for i in range(150):
+                d = {"prov": "28", "ccaa": "13", "rotulo": f"MARCA {i}",
+                     "lat": 40.0 + i / 1000, "lng": -3.7, "p": {"g95e5": 1.5}}
+                if con_dir:
+                    d.update({"direccion": f"CALLE {i}", "localidad": "MADRID",
+                              "cp": "28001", "horario": "L-D: 24H"})
+                out[str(i)] = d
+            return out
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            for name, data in (("2026-12-23.json.gz", dia(1, False)),
+                               ("2026-12-24.json.gz", dia(2, False))):
+                with gzip.open(p / name, "wt", encoding="utf-8") as fh:
+                    json.dump(data, fh)
+            with mock.patch.object(station_model, "HIST_DIR", p):
+                sin = sources._dump_from_hist()
+                self.assertEqual(sin["ListaEESSPrecio"][0]["Dirección"], "")
+            with gzip.open(p / "2026-12-24.json.gz", "wt", encoding="utf-8") as fh:
+                json.dump(dia(2, True), fh)
+            with mock.patch.object(station_model, "HIST_DIR", p):
+                con = sources._dump_from_hist()
+            it = con["ListaEESSPrecio"][0]
+            self.assertEqual(it["Dirección"], "CALLE 0")
+            self.assertEqual(it["Municipio"], "MADRID")
+            self.assertEqual(it["C.P."], "28001")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -88,7 +88,7 @@ def _path(day: date) -> Path:
 
 
 def _trim(payload: dict) -> dict:
-    """Solo lo que hace falta: provincia, comunidad, rótulo, coordenadas y precios."""
+    """Solo lo que hace falta: provincia, comunidad, rótulo, dirección, coordenadas y precios."""
     out: dict[str, dict] = {}
     for st in payload.get("ListaEESSPrecio", []):
         prices = {}
@@ -102,6 +102,12 @@ def _trim(payload: dict) -> dict:
             "prov": (st.get("IDProvincia") or "").strip(),
             "ccaa": (st.get("IDCCAA") or "").strip(),
             "rotulo": (st.get("Rótulo") or "").strip()[:40].upper(),
+            # La dirección y el municipio se guardan para poder reconstruir el
+            # volcado si algún día fallan las dos fuentes oficiales.
+            "direccion": (st.get("Dirección") or "").strip(),
+            "localidad": (st.get("Municipio") or "").strip(),
+            "cp": (st.get("C.P.") or "").strip(),
+            "horario": (st.get("Horario") or "").strip(),
             "lat": _num(st.get("Latitud", "")),
             "lng": _num(st.get("Longitud (WGS84)", "")),
             "p": prices,
