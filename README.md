@@ -3,9 +3,11 @@
 Previsión del precio medio de la gasolina y el diésel en España a **1, 2, 3, 7 y 14 días**.
 Gratis, sin registro, sin claves de API y sin base de datos externa.
 
-La versión publicada en GitHub Pages es **privada**: se abre con el enlace que
-lleva la clave (`#k=...`). Sin clave solo se ve la pantalla de acceso. Ver
-«Publicar gratis (sitio estático en GitHub Pages)» más abajo.
+La versión publicada en GitHub Pages es **pública y gratuita**:
+https://octania-app.github.io/octania/ . El build admite también un modo privado
+con clave (`OCTANIA_SITE_KEY`), que cifra los datos y bloquea a los buscadores,
+pero la publicación actual no lo usa. Ver «Publicar gratis (sitio estático en
+GitHub Pages)» más abajo.
 
 > **Estimación, no una seguridad del 100 %.** Todas las cifras son una previsión con
 > margen de error. No es asesoramiento financiero y no garantiza el precio de ninguna
@@ -206,7 +208,9 @@ con las medias diarias reales de `data/hist/` y reconstruye la extensión.
 - `app/static/access.js` y el cifrado AES-GCM de `build_static.py` protegen los
 datos con una clave. El enlace privado es `https://<usuario>.github.io/<repo>/#k=<clave>`;
 sin clave solo se ve la pantalla de acceso. Los JSON antiguos sin cifrar no se
-publican y `robots.txt` bloquea a los buscadores.
+publican y `robots.txt` bloquea a los buscadores. En la publicación pública
+actual (`robots.txt` abierto, `sitemap.xml`, canónica y legales) los datos van
+sin cifrar y el sitio es indexable.
 - El service worker (`app/static/sw.js`) usa rutas relativas, funciona en la
 subcarpeta de GitHub Pages y permite instalar la app desde el navegador. Las
 previsiones no se guardan en la caché: se piden siempre a la red.
@@ -216,9 +220,11 @@ latido reintenta el empuje y no bloquea la publicación si falla.
 
 ### Acceso privado y secreto
 
-El flujo de trabajo lee la clave de `OCTANIA_SITE_KEY` (secreto del repositorio:
-**Settings → Secrets and variables → Actions**). Si el secreto falta, la
-compilación falla a propósito y no publica datos sin cifrar. La clave se deriva
+El flujo de trabajo publica en abierto por defecto. Si se define el secreto
+`OCTANIA_SITE_KEY` (**Settings → Secrets and variables → Actions**), el build
+vuelve a cifrar los datos y a cerrar el acceso con clave. Los anuncios de
+AdSense se activan con la variable `OCTANIA_ADSENSE_CLIENT` (`ca-pub-...`) y,
+opcionalmente, `OCTANIA_ADSENSE_SLOT_TOP`, `_MID` y `_BOTTOM`. La clave se deriva
 con PBKDF2-SHA256 (120.000 iteraciones) y cada JSON se cifra con AES-256-GCM.
 
 Para rotar la clave, cambia el valor del secreto y lanza **Run workflow**. El
