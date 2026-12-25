@@ -455,6 +455,11 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
     (out / "index.html").write_text(html, encoding="utf-8")
     index.unlink()
 
+    # Archivos de verificación de buscadores (p. ej. Google Search Console):
+    # deben quedar en la raíz del sitio, no dentro de /static/.
+    for verify_file in (out / "static").glob("google*.html"):
+        shutil.move(str(verify_file), str(out / verify_file.name))
+
     # manifest: rutas relativas para subcarpetas de GitHub Pages.
     man = out / "static" / "manifest.webmanifest"
     data = json.loads(man.read_text(encoding="utf-8"))
