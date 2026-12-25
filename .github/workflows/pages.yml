@@ -2,7 +2,10 @@ name: Publicar OctanIA (sitio estático)
 
 # Genera el sitio estático con datos frescos y lo publica en GitHub Pages.
 # Se ejecuta solo cada 4 horas y también a mano desde la pestaña "Actions".
-# Los datos se cifran con la clave guardada en el secreto OCTANIA_SITE_KEY.
+# El sitio es público. Si algún día se quiere cerrar con clave, basta con
+# definir el secreto OCTANIA_SITE_KEY: el build vuelve a cifrar los datos.
+# Para anuncios: variable OCTANIA_ADSENSE_CLIENT (ca-pub-...) y, opcionalmente,
+# OCTANIA_ADSENSE_SLOT_TOP / _MID / _BOTTOM con los números de bloque.
 on:
   schedule:
     - cron: "17 */4 * * *" # cada 4 horas (04:17, 08:17, 12:17... UTC)
@@ -42,13 +45,11 @@ jobs:
 
       - name: Construir el sitio estático
         env:
-          OCTANIA_SITE_KEY: ${{ secrets.OCTANIA_SITE_KEY }}
-        run: |
-          if [ -z "$OCTANIA_SITE_KEY" ]; then
-            echo "::error::Falta el secreto OCTANIA_SITE_KEY; no se publican datos sin cifrar."
-            exit 1
-          fi
-          python -m scripts.build_static --out dist --jobs 3
+          OCTANIA_ADSENSE_CLIENT: ${{ vars.OCTANIA_ADSENSE_CLIENT }}
+          OCTANIA_ADSENSE_SLOT_TOP: ${{ vars.OCTANIA_ADSENSE_SLOT_TOP }}
+          OCTANIA_ADSENSE_SLOT_MID: ${{ vars.OCTANIA_ADSENSE_SLOT_MID }}
+          OCTANIA_ADSENSE_SLOT_BOTTOM: ${{ vars.OCTANIA_ADSENSE_SLOT_BOTTOM }}
+        run: python -m scripts.build_static --out dist --jobs 3
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5

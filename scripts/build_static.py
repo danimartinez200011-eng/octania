@@ -309,7 +309,7 @@ def build_bundle(fuel: str, out: Path, modeled: bool) -> dict:
 
 
 # ------------------------------------------------------------------- resto
-def _copy_site(out: Path, locked: bool = False) -> None:
+def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -323,16 +323,37 @@ def _copy_site(out: Path, locked: bool = False) -> None:
     html = html.replace('href="/static/', 'href="static/')
     html = html.replace('src="/static/', 'src="static/')
     html = html.replace('href="/manifest.webmanifest"', 'href="manifest.webmanifest"')
+    site = "https://octania-app.github.io/octania/"
+    if locked:
+        head_extra = '<meta name="robots" content="noindex, nofollow, noarchive" />'
+    else:
+        head_extra = (
+            '<meta name="robots" content="index, follow" />\n'
+            f'<link rel="canonical" href="{site}" />\n'
+            f'<meta property="og:url" content="{site}" />\n'
+            f'<meta property="og:image" content="{site}static/icon-512.png" />\n'
+            '<meta property="og:type" content="website" />\n'
+            '<meta name="twitter:card" content="summary" />\n'
+            f'<meta name="twitter:image" content="{site}static/icon-512.png" />'
+        )
+        client = str((ads_cfg or {}).get("client") or "").strip()
+        if client:
+            head_extra += f'\n<meta name="google-adsense-account" content="{client}" />'
     html = html.replace(
         '<meta name="viewport" content="width=device-width, initial-scale=1" />',
-        '<meta name="viewport" content="width=device-width, initial-scale=1" />\n'
-        '<meta name="robots" content="noindex, nofollow, noarchive" />',
+        '<meta name="viewport" content="width=device-width, initial-scale=1" />\n' + head_extra,
     )
     flag = "window.OCTANIA_STATIC = true;" + (" window.OCTANIA_LOCKED = true;" if locked else "")
     html = html.replace(
         '<script src="static/api_config.js"></script>',
         f'<script>{flag}</script>\n'
         '<script src="static/api_config.js"></script>',
+    )
+    public_ads = {} if locked else dict(ads_cfg or {})
+    html = html.replace(
+        '<script src="static/ads.js"></script>',
+        f'<script>window.OCTANIA_ADS = {json.dumps(public_ads)};</script>\n'
+        '<script src="static/ads.js"></script>',
     )
     # Textos que en la versión estática no deben prometer "en vivo".
     html = html.replace("Prensa y mercado en vivo", "Prensa y mercado")
@@ -405,7 +426,33 @@ def _copy_site(out: Path, locked: bool = False) -> None:
         sw_copy.unlink()
 
     (out / ".nojekyll").write_text("", encoding="utf-8")
-    (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    if locked:
+        (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    else:
+        (out / "robots.txt").write_text(
+            "User-agent: *\nAllow: /\n\nSitemap: " + site + "sitemap.xml\n",
+            encoding="utf-8",
+        )
+        pages = ["", "static/aviso-legal.html", "static/privacidad.html", "static/cookies.html"]
+        urls = "\n".join(
+            f"  <url><loc>{site}{p}</loc>"
+            f"<changefreq>{'daily' if not p else 'yearly'}</changefreq>"
+            f"<priority>{'1.0' if not p else '0.3'}</priority></url>"
+            for p in pages
+        )
+        (out / "sitemap.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"{urls}\n</urlset>\n",
+            encoding="utf-8",
+        )
+        client = str((ads_cfg or {}).get("client") or "").strip()
+        numeric = client[3:] if client.startswith("ca-") else client
+        if re.fullmatch(r"pub-\d{10,}", numeric):
+            (out / "ads.txt").write_text(
+                f"google.com, {numeric}, DIRECT, f08c47fec0942fa0\n",
+                encoding="utf-8",
+            )
 
 
 # ------------------------------------------------------------- acceso privado
@@ -518,6 +565,14 @@ def main() -> int:
     t_all = time.time()
     site_key = os.environ.get("OCTANIA_SITE_KEY", "").strip()
     locked = bool(site_key)
+    # Publicidad (opcional): sin client no se carga nada de AdSense.
+    ads_cfg: dict = {"client": os.environ.get("OCTANIA_ADSENSE_CLIENT", "").strip()}
+    for key, var in (("top", "OCTANIA_ADSENSE_SLOT_TOP"),
+                     ("mid", "OCTANIA_ADSENSE_SLOT_MID"),
+                     ("bottom", "OCTANIA_ADSENSE_SLOT_BOTTOM")):
+        slot = os.environ.get(var, "").strip()
+        if slot.isdigit():
+            ads_cfg[key] = slot
 
     print("· Preparando datos y sitio...", flush=True)
     from app import service, sources
@@ -530,7 +585,7 @@ def main() -> int:
     except Exception:
         pass
 
-    _copy_site(out, locked=locked)
+    _copy_site(out, locked=locked, ads_cfg=ads_cfg)
 
     stats = {"ok": 0, "error": 0, "errors": []}
     if not args.skip_forecasts:
