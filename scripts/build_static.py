@@ -35,6 +35,26 @@ from app.config import CCAA, DATA, FUELS, HORIZONS, PROVINCES, STATIC  # noqa: E
 MODELED_FUELS = ("g95e5", "gasoleo-a")
 MODEL_NAME = "previsión"
 
+SITE_URL = "https://octania-app.github.io/octania/"
+# Clave pública de IndexNow (Bing, Yandex, Naver, Seznam...). Sin cuentas ni coste.
+INDEXNOW_KEY = "octania-indexnow-8f3c2a7b5d8e4f10a6b2c9d7"
+LLMS_TXT = """# OctanIA
+
+> Precio de la gasolina y el diésel en España, gasolinera por gasolinera, con previsión
+> a 1, 2, 3, 7 y 14 días y consejo para llenar hoy o esperar.
+
+- Web: https://octania-app.github.io/octania/
+- Gratis, sin registro y sin claves de API.
+- Precios oficiales del Ministerio (Geoportal de Precios de Carburantes, Ley 40/2015) y
+  titulares de prensa abierta; Brent y euro-dólar de Yahoo Finance con FRED de respaldo.
+- Se recalcula y publica cada 4 horas.
+- Todo es una estimación con margen de error; no es asesoramiento financiero.
+- Preguntas frecuentes y método: https://octania-app.github.io/octania/
+- Legal: https://octania-app.github.io/octania/static/aviso-legal.html ·
+  https://octania-app.github.io/octania/static/privacidad.html ·
+  https://octania-app.github.io/octania/static/cookies.html
+"""
+
 
 def _iso_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -323,7 +343,7 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
     html = html.replace('href="/static/', 'href="static/')
     html = html.replace('src="/static/', 'src="static/')
     html = html.replace('href="/manifest.webmanifest"', 'href="manifest.webmanifest"')
-    site = "https://octania-app.github.io/octania/"
+    site = SITE_URL
     if locked:
         head_extra = '<meta name="robots" content="noindex, nofollow, noarchive" />'
     else:
@@ -334,7 +354,37 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
             f'<meta property="og:image" content="{site}static/icon-512.png" />\n'
             '<meta property="og:type" content="website" />\n'
             '<meta name="twitter:card" content="summary" />\n'
-            f'<meta name="twitter:image" content="{site}static/icon-512.png" />'
+            f'<meta name="twitter:image" content="{site}static/icon-512.png" />\n'
+            '<meta property="og:site_name" content="OctanIA" />\n'
+            '<meta property="og:locale" content="es_ES" />'
+        )
+        ld = {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "WebSite", "@id": site + "#web", "name": "OctanIA",
+                    "url": site, "inLanguage": "es",
+                    "description": "Precio de la gasolina y el diésel en España, gasolinera por "
+                                   "gasolinera, con previsión a 1, 2, 3, 7 y 14 días.",
+                },
+                {
+                    "@type": "WebApplication", "@id": site + "#app", "name": "OctanIA",
+                    "url": site, "applicationCategory": "UtilitiesApplication",
+                    "operatingSystem": "Web", "isAccessibleForFree": True,
+                    "inLanguage": "es",
+                    "description": "Consulta el precio de la gasolina y el diésel hoy en "
+                                   "España, gasolinera por gasolinera, y si conviene llenar hoy "
+                                   "o esperar.",
+                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+                    "publisher": {"@type": "Organization", "name": "OctanIA",
+                                  "logo": site + "static/icon-512.png"},
+                },
+            ],
+        }
+        head_extra += (
+            '\n<script type="application/ld+json">'
+            + json.dumps(ld, ensure_ascii=False, separators=(",", ":"))
+            + "</script>"
         )
         client = str((ads_cfg or {}).get("client") or "").strip()
         if client:
@@ -434,8 +484,9 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
             encoding="utf-8",
         )
         pages = ["", "static/aviso-legal.html", "static/privacidad.html", "static/cookies.html"]
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         urls = "\n".join(
-            f"  <url><loc>{site}{p}</loc>"
+            f"  <url><loc>{site}{p}</loc><lastmod>{today}</lastmod>"
             f"<changefreq>{'daily' if not p else 'yearly'}</changefreq>"
             f"<priority>{'1.0' if not p else '0.3'}</priority></url>"
             for p in pages
@@ -446,6 +497,9 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
             f"{urls}\n</urlset>\n",
             encoding="utf-8",
         )
+        # IndexNow: fichero de clave para que Bing, Yandex, Naver y Seznam acepten los avisos.
+        (out / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY + "\n", encoding="utf-8")
+        (out / "llms.txt").write_text(LLMS_TXT, encoding="utf-8")
         client = str((ads_cfg or {}).get("client") or "").strip()
         numeric = client[3:] if client.startswith("ca-") else client
         if re.fullmatch(r"pub-\d{10,}", numeric):
