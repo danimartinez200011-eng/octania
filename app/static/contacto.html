@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contacto · OctanIA</title>
+<meta name="description" content="Contacto de OctanIA: escríbenos por el formulario o a octaniacontacto@gmail.com para dudas, sugerencias, prensa o privacidad." />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#f7f4ed" />
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f7f4ed; color: #19211c; font-family: "Instrument Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height: 1.65; font-size: 16px; }
+  header { background: #0F241C; color: #f7f4ed; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { font-weight: 800; color: #D9FF3B; font-size: 22px; letter-spacing: -.02em; text-decoration: none; }
+  .brand em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; color: #f7f4ed; }
+  header a.back { color: #f7f4ed; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+  main { max-width: 760px; margin: 0 auto; padding: 38px 24px 56px; }
+  .kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #b24a2b; }
+  h1 { margin: 0 0 6px; font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(38px, 6vw, 58px); line-height: 1.02; }
+  .date { margin: 0 0 26px; font-size: 13.5px; color: #5a645c; }
+  p { color: #2a332c; }
+  a { color: #1d5a43; text-underline-offset: 2px; }
+  .note { background: #efe9dc; border-left: 4px solid #b24a2b; padding: 14px 16px; border-radius: 0 10px 10px 0; font-size: 14.5px; }
+  form { display: grid; gap: 14px; margin: 22px 0 8px; }
+  label { display: grid; gap: 5px; font-size: 14px; font-weight: 650; color: #19211c; }
+  input, select, textarea { font: inherit; font-size: 15px; color: #19211c; background: #fffdf7; border: 1px solid #c9c2b0; border-radius: 10px; padding: 10px 12px; width: 100%; }
+  textarea { min-height: 140px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #1d5a43; outline-offset: 2px; }
+  button[type="submit"] { font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 999px; padding: 12px 22px; background: #0F241C; color: #D9FF3B; cursor: pointer; justify-self: start; }
+  button[type="submit"]:hover { background: #1d5a43; }
+  .status { font-size: 14.5px; margin: 0; min-height: 1.4em; }
+  .legal-check { font-size: 13.5px; font-weight: 400; display: flex; gap: 8px; align-items: flex-start; }
+  .legal-check input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+  footer { border-top: 1px solid #d9d2c2; padding: 22px 24px 34px; font-size: 13px; color: #5a645c; text-align: center; }
+  footer a { color: #1d5a43; }
+  footer button { font: inherit; color: #1d5a43; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../">Octan<em>IA</em></a>
+  <a class="back" href="../">Volver a la app</a>
+</header>
+<main>
+  <p class="kicker">Hablemos</p>
+  <h1>Contacto</h1>
+  <p class="date">Última actualización: 26 de diciembre de 2026</p>
+
+  <p>¿Tienes una duda, una sugerencia, una corrección de precios, una propuesta de prensa o quieres ejercer tus derechos de privacidad? Escríbenos.</p>
+  <div class="note">
+    <p><strong>Correo de contacto:</strong> <a href="mailto:octaniacontacto@gmail.com">octaniacontacto@gmail.com</a><br>
+    Respondemos lo antes posible. El correo es el único canal oficial de contacto de OctanIA.</p>
+  </div>
+
+  <form id="contactForm" novalidate>
+    <label for="cNombre">Nombre
+      <input id="cNombre" name="nombre" type="text" autocomplete="name" maxlength="80" required />
+    </label>
+    <label for="cEmail">Tu correo
+      <input id="cEmail" name="email" type="email" autocomplete="email" maxlength="120" required />
+    </label>
+    <label for="cAsunto">Asunto
+      <select id="cAsunto" name="asunto">
+        <option value="Duda o sugerencia">Duda o sugerencia</option>
+        <option value="Corrección de precios">Corrección de precios</option>
+        <option value="Prensa o colaboración">Prensa o colaboración</option>
+        <option value="Privacidad y datos personales">Privacidad y datos personales</option>
+      </select>
+    </label>
+    <label for="cMensaje">Mensaje
+      <textarea id="cMensaje" name="mensaje" maxlength="2000" required></textarea>
+    </label>
+    <label class="legal-check" for="cPriv">
+      <input id="cPriv" type="checkbox" required />
+      <span>He leído la <a href="privacidad.html">Política de Privacidad</a> y acepto que mis datos se usen para responder a este mensaje.</span>
+    </label>
+    <button type="submit">Abrir correo y enviar</button>
+    <p class="status" id="contactStatus" role="status" aria-live="polite"></p>
+  </form>
+  <p>El botón abre tu programa de correo con el mensaje ya preparado y dirigido a <a href="mailto:octaniacontacto@gmail.com">octaniacontacto@gmail.com</a>. Esta web no guarda tus datos en ningún servidor: el envío se hace desde tu propio correo. Si tu dispositivo no abre el correo, escríbenos directamente a esa dirección.</p>
+
+  <h2>Otras vías</h2>
+  <p>Los errores técnicos del código abierto también se pueden comunicar en el repositorio: <a href="https://github.com/octania-app/octania/issues" rel="noopener">github.com/octania-app/octania/issues</a>.</p>
+</main>
+<footer>© 2026 OctanIA · <a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a> · <button type="button" data-cookie-settings>Configurar cookies</button></footer>
+<script src="consent.js"></script>
+<script>
+(function () {
+  var form = document.getElementById("contactForm");
+  var status = document.getElementById("contactStatus");
+  var DEST = "octaniacontacto@gmail.com";
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var nombre = form.nombre.value.trim();
+    var email = form.email.value.trim();
+    var asunto = form.asunto.value;
+    var mensaje = form.mensaje.value.trim();
+    var priv = document.getElementById("cPriv").checked;
+    if (!nombre || !email || !mensaje) {
+      status.textContent = "Completa tu nombre, tu correo y el mensaje.";
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      status.textContent = "Escribe un correo electrónico válido.";
+      return;
+    }
+    if (!priv) {
+      status.textContent = "Marca la casilla para aceptar la Política de Privacidad.";
+      return;
+    }
+    var cuerpo = "Nombre: " + nombre + "\nCorreo: " + email + "\n\n" + mensaje;
+    var url = "mailto:" + DEST + "?subject=" + encodeURIComponent("[OctanIA] " + asunto) +
+      "&body=" + encodeURIComponent(cuerpo);
+    status.textContent = "Abriendo tu correo con el mensaje preparado...";
+    window.location.href = url;
+  });
+})();
+</script>
+</body>
+</html>

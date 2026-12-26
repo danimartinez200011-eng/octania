@@ -21,6 +21,7 @@ URLS = [
     SITE + "static/aviso-legal.html",
     SITE + "static/privacidad.html",
     SITE + "static/cookies.html",
+    SITE + "static/contacto.html",
 ]
 
 

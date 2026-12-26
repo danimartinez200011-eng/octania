@@ -52,7 +52,10 @@ LLMS_TXT = """# OctanIA
 - Preguntas frecuentes y método: https://octania-app.github.io/octania/
 - Legal: https://octania-app.github.io/octania/static/aviso-legal.html ·
   https://octania-app.github.io/octania/static/privacidad.html ·
-  https://octania-app.github.io/octania/static/cookies.html
+  https://octania-app.github.io/octania/static/cookies.html ·
+  https://octania-app.github.io/octania/static/contacto.html
+- Contacto: octaniacontacto@gmail.com
+- Las predicciones son estimaciones con margen de error, no garantías.
 """
 
 
@@ -344,6 +347,8 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
     html = html.replace('src="/static/', 'src="static/')
     html = html.replace('href="/manifest.webmanifest"', 'href="manifest.webmanifest"')
     site = SITE_URL
+    # La fuente ya puede traer la etiqueta robots: evita duplicarla.
+    html = re.sub(r'<meta name="robots"[^>]*>\s*', "", html)
     if locked:
         head_extra = '<meta name="robots" content="noindex, nofollow, noarchive" />'
     else:
@@ -488,7 +493,8 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
             "User-agent: *\nAllow: /\n\nSitemap: " + site + "sitemap.xml\n",
             encoding="utf-8",
         )
-        pages = ["", "static/aviso-legal.html", "static/privacidad.html", "static/cookies.html"]
+        pages = ["", "static/aviso-legal.html", "static/privacidad.html", "static/cookies.html",
+                 "static/contacto.html"]
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         urls = "\n".join(
             f"  <url><loc>{site}{p}</loc><lastmod>{today}</lastmod>"

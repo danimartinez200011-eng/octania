@@ -1,7 +1,9 @@
 /* Publicidad de OctanIA (Google AdSense).
  *
- * Solo se carga si la web es pública y window.OCTANIA_ADS tiene un cliente
- * válido (ca-pub-...). Sin cliente no se pide nada a Google ni se muestra nada.
+ * Solo se carga si la web es pública, window.OCTANIA_ADS tiene un cliente
+ * válido (ca-pub-...) y el usuario ha aceptado las cookies publicitarias en
+ * el aviso de cookies (consent.js). Sin cliente o sin consentimiento no se
+ * pide nada a Google ni se muestra nada.
  * Los bloques (top, mid, bottom) son opcionales: si no hay número de bloque,
  * ese hueco no se rellena.
  */
@@ -11,12 +13,15 @@
   if (!/^ca-pub-\d{10,}$/.test(client)) return;
   if (window.OCTANIA_LOCKED) return;
 
-  var script = document.createElement("script");
-  script.async = true;
-  script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
-    encodeURIComponent(client);
-  script.crossOrigin = "anonymous";
-  document.head.appendChild(script);
+  function hasConsent() {
+    try {
+      var raw = localStorage.getItem("octania-consent-v1");
+      var c = raw ? JSON.parse(raw) : null;
+      return !!(c && c.ads === true);
+    } catch (e) { return false; }
+  }
+
+  var loaded = false;
 
   function makeSlot(slot) {
     var box = document.createElement("div");
@@ -54,6 +59,21 @@
     add(cfg.bottom, "footer", "before");
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place);
-  else place();
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
+      encodeURIComponent(client);
+    script.crossOrigin = "anonymous";
+    document.head.appendChild(script);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place);
+    else place();
+  }
+
+  if (hasConsent()) load();
+  window.addEventListener("octania-consent", function () {
+    if (hasConsent()) load();
+  });
 })();

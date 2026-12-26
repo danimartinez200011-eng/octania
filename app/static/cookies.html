@@ -27,8 +27,10 @@
   table { width: 100%; border-collapse: collapse; margin: 12px 0 6px; font-size: 14.5px; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d9d2c2; vertical-align: top; }
   th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #5a645c; }
+  .btn { font: inherit; font-size: 14.5px; font-weight: 650; border-radius: 999px; padding: 10px 18px; cursor: pointer; border: 1px solid #0F241C; background: #0F241C; color: #f7f4ed; }
   footer { border-top: 1px solid #d9d2c2; padding: 22px 24px 34px; font-size: 13px; color: #5a645c; text-align: center; }
   footer a { color: #1d5a43; }
+  footer button { font: inherit; color: #1d5a43; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -39,10 +41,10 @@
 <main>
   <p class="kicker">Legal</p>
   <h1>Política de cookies</h1>
-  <p class="date">Última actualización: 25 de diciembre de 2026</p>
+  <p class="date">Última actualización: 26 de diciembre de 2026</p>
 
   <div class="note">
-    <p><strong>En corto:</strong> OctanIA no usa cookies propias de seguimiento. Solo guarda tus preferencias en el navegador (tema claro u oscuro). Si hay anuncios de Google, se cargan cookies publicitarias únicamente si antes das tu consentimiento en el aviso que aparece al entrar.</p>
+    <p><strong>En corto:</strong> OctanIA no usa cookies propias de seguimiento. Solo guarda tus preferencias en el navegador (tema claro u oscuro y tu decisión sobre cookies). Si hay anuncios de Google, se cargan cookies publicitarias únicamente si antes das tu consentimiento en el aviso que aparece al entrar.</p>
   </div>
 
   <h2>1. Qué son las cookies y el almacenamiento local</h2>
@@ -53,6 +55,7 @@
     <thead><tr><th>Nombre</th><th>Tipo</th><th>Para qué</th><th>Duración</th></tr></thead>
     <tbody>
       <tr><td><code>octania-theme</code></td><td>Almacenamiento local técnico</td><td>Recordar si prefieres modo día o noche</td><td>Hasta que borres los datos del sitio</td></tr>
+      <tr><td><code>octania-consent-v1</code></td><td>Almacenamiento local técnico</td><td>Recordar si aceptas, rechazas o configuras las cookies publicitarias</td><td>Hasta que borres los datos del sitio</td></tr>
       <tr><td><code>octania-key</code></td><td>Almacenamiento local técnico (solo versión privada)</td><td>No volver a pedir la clave de acceso</td><td>Hasta que borres los datos del sitio</td></tr>
     </tbody>
   </table>
@@ -61,19 +64,25 @@
   <h2>3. Cookies y datos de terceros</h2>
   <ul>
     <li><strong>OpenStreetMap:</strong> las imágenes del mapa se descargan de sus servidores. No se instalan cookies por parte de OctanIA, pero OpenStreetMap recibe tu dirección IP al servir la imagen.</li>
-    <li><strong>Google AdSense (solo si hay anuncios activos):</strong> Google puede usar cookies e identificadores para mostrar anuncios, limitar su frecuencia y medir su rendimiento. Antes de cargarlas, OctanIA muestra un aviso de consentimiento; si rechazas las cookies publicitarias, no se cargan anuncios personalizados. Puedes informarte y gestionar tus preferencias en <a href="https://myadcenter.google.com" rel="noopener">myadcenter.google.com</a> y en <a href="https://www.aboutads.info" rel="noopener">aboutads.info</a>.</li>
+    <li><strong>Google AdSense (solo si hay anuncios activos):</strong> Google puede usar cookies e identificadores para mostrar anuncios, limitar su frecuencia y medir su rendimiento. Antes de cargar nada, OctanIA muestra un aviso de consentimiento con las opciones «Aceptar todas», «Rechazar todas» y «Configurar». Si rechazas las cookies publicitarias, no se carga el script de anuncios personalizados ni se instalan sus cookies. Puedes informarte y gestionar tus preferencias en <a href="https://myadcenter.google.com" rel="noopener">myadcenter.google.com</a> y en <a href="https://www.aboutads.info" rel="noopener">www.aboutads.info</a>.</li>
     <li><strong>GitHub Pages:</strong> el alojamiento registra datos técnicos de la visita (IP, fecha, navegador) por seguridad, según la política de GitHub.</li>
   </ul>
 
-  <h2>4. Cómo aceptar, rechazar o borrar</h2>
-  <p>Cuando hay anuncios activos, el aviso de consentimiento permite aceptar o rechazar las cookies publicitarias y cambiar la decisión cuando quieras. Además, puedes bloquear o borrar cookies y almacenamiento local desde los ajustes de tu navegador (Privacidad y seguridad → Cookies y datos del sitio). Si bloqueas las cookies, la app sigue funcionando.</p>
+  <h2>4. Cómo aceptar, rechazar o configurar</h2>
+  <p>Al entrar aparece un aviso de cookies con tres botones claros: <strong>Aceptar todas</strong>, <strong>Rechazar todas</strong> y <strong>Configurar</strong>. Puedes cambiar tu decisión cuando quieras con el botón «Configurar cookies» del pie de página o desde aquí:</p>
+  <p><button type="button" class="btn" data-cookie-settings>Configurar cookies</button></p>
+  <p>Además, puedes bloquear o borrar cookies y almacenamiento local desde los ajustes de tu navegador (Privacidad y seguridad → Cookies y datos del sitio). Si bloqueas las cookies, la app sigue funcionando.</p>
 
   <h2>5. Estado actual</h2>
   <p>A fecha de esta versión, la web funciona sin anuncios configurados: no se carga ningún script publicitario ni cookie de terceros por publicidad. Cuando se activen los anuncios, esta política y el aviso de consentimiento estarán disponibles antes de cargarlos.</p>
 
-  <h2>6. Cambios</h2>
+  <h2>6. Base legal</h2>
+  <p>La instalación de cookies no técnicas y el acceso a la información del dispositivo requieren tu consentimiento previo, conforme al artículo 22.2 de la LSSI y al RGPD. La retirada del consentimiento es tan sencilla como darlo.</p>
+
+  <h2>7. Cambios</h2>
   <p>Esta política puede cambiar si cambia la web o la normativa. La fecha de la parte superior indica la última versión.</p>
 </main>
-<footer>© 2026 OctanIA · <a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></footer>
+<footer>© 2026 OctanIA · <a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a> · <button type="button" data-cookie-settings>Configurar cookies</button></footer>
+<script src="consent.js"></script>
 </body>
 </html>

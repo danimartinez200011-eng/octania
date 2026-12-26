@@ -7,7 +7,7 @@
    en la raíz (servidor local) que en una subcarpeta como /octania/ de
    GitHub Pages. */
 const BASE = new URL("./", self.location.href).href;
-const VERSION = "octania-v13";
+const VERSION = "octania-v14";
 const SHELL = [
   BASE,
   BASE + "static/styles.css",
@@ -15,6 +15,7 @@ const SHELL = [
   BASE + "static/static_api.js",
   BASE + "static/access.js",
   BASE + "static/api_config.js",
+  BASE + "static/consent.js",
   BASE + "static/ads.js",
   BASE + "static/vendor/leaflet.css",
   BASE + "static/vendor/leaflet.js",
