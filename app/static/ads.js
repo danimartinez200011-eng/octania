@@ -1,4 +1,4 @@
-/* Publicidad de CocheIA (Google AdSense).
+/* Publicidad de OctanIA (Google AdSense).
  *
  * Solo se carga si la web es pública, window.OCTANIA_ADS tiene un cliente
  * válido (ca-pub-...) y el usuario ha aceptado las cookies publicitarias en

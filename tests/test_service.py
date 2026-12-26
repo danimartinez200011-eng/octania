@@ -388,7 +388,7 @@ class TestApi(unittest.TestCase):
     def test_index_se_sirve(self):
         r = self.client.get("/")
         self.assertEqual(r.status_code, 200)
-        self.assertIn("CocheIA", r.text)
+        self.assertIn("OctanIA", r.text)
         self.assertIn("themeToggle", r.text)
         self.assertIn("ticker", r.text)
 

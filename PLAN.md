@@ -1,4 +1,4 @@
-# Plan del proyecto CocheIA
+# Plan del proyecto OctanIA
 
 Predecir el precio de la gasolina y el diésel en España a **1, 2, 3, 7 y 14 días**
 con datos abiertos, sin coste y con una interfaz limpia. Este documento es el plan

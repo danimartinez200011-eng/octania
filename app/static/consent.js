@@ -1,4 +1,4 @@
-/* CocheIA · Aviso de cookies y consentimiento (RGPD / LSSI).
+/* OctanIA · Aviso de cookies y consentimiento (RGPD / LSSI).
  *
  * Guarda la decisión del usuario en localStorage ("octania-consent-v1") y
  * avisa a ads.js (evento "octania-consent") para que solo cargue los anuncios

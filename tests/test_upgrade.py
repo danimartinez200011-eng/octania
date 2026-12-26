@@ -121,7 +121,7 @@ class TestApiYApp(unittest.TestCase):
         r = self.client.get("/manifest.webmanifest")
         self.assertEqual(r.status_code, 200)
         body = r.json()
-        self.assertEqual(body["short_name"], "CocheIA")
+        self.assertEqual(body["short_name"], "OctanIA")
         self.assertEqual(body["display"], "standalone")
         self.assertTrue(body["icons"])
 

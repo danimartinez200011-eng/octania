@@ -112,7 +112,7 @@ def run() -> dict:
     hist = load_history(HISTORY_DAYS)
     bundle = load_model()
     out = {"dias": [min(hist), max(hist)], "dias_n": len(hist), "fuels": {}}
-    lines = ["# Auditoría forense · CocheIA", "",
+    lines = ["# Auditoría forense · OctanIA", "",
              f"Datos: {min(hist)} a {max(hist)} ({len(hist)} días).",
              "Prueba: últimos días fuera de muestra, con margen igual al plazo entre",
              "entrenamiento y prueba. No hay solapamiento de objetivos.", "",

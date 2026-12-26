@@ -1,4 +1,4 @@
-"""Genera la versión estática de CocheIA (para GitHub Pages, Netlify, etc.).
+"""Genera la versión estática de OctanIA (para GitHub Pages, Netlify, etc.).
 
 Descarga los datos frescos, calcula las previsiones de todos los ámbitos y
 carburantes, y escribe en la carpeta de salida un sitio que funciona sin
@@ -38,7 +38,7 @@ MODEL_NAME = "previsión"
 SITE_URL = "https://octania-app.github.io/octania/"
 # Clave pública de IndexNow (Bing, Yandex, Naver, Seznam...). Sin cuentas ni coste.
 INDEXNOW_KEY = "octania-indexnow-8f3c2a7b5d8e4f10a6b2c9d7"
-LLMS_TXT = """# CocheIA
+LLMS_TXT = """# OctanIA
 
 > Precio de la gasolina y el diésel en España, gasolinera por gasolinera, con previsión
 > a 1, 2, 3, 7 y 14 días y consejo para llenar hoy o esperar.
@@ -360,30 +360,31 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
             '<meta property="og:type" content="website" />\n'
             '<meta name="twitter:card" content="summary" />\n'
             f'<meta name="twitter:image" content="{site}static/icon-512.png" />\n'
-            '<meta property="og:site_name" content="CocheIA" />\n'
+            '<meta property="og:site_name" content="OctanIA" />\n'
             '<meta property="og:locale" content="es_ES" />'
         )
         ld = {
             "@context": "https://schema.org",
             "@graph": [
                 {
-                    "@type": "Organization", "@id": site + "#org", "name": "CocheIA",
+                    "@type": "Organization", "@id": site + "#org", "name": "OctanIA",
                     "url": site,
                     "description": "Precio de la gasolina y el diésel en España, gasolinera "
                                    "por gasolinera, con previsión a 1, 2, 3, 7 y 14 días.",
                     "logo": {"@type": "ImageObject",
                              "url": site + "static/icon-512.png",
                              "width": 512, "height": 512},
+                    "sameAs": ["https://www.youtube.com/@octania_es"],
                 },
                 {
-                    "@type": "WebSite", "@id": site + "#web", "name": "CocheIA",
+                    "@type": "WebSite", "@id": site + "#web", "name": "OctanIA",
                     "url": site, "inLanguage": "es",
                     "publisher": {"@id": site + "#org"},
                     "description": "Precio de la gasolina y el diésel en España, gasolinera por "
                                    "gasolinera, con previsión a 1, 2, 3, 7 y 14 días.",
                 },
                 {
-                    "@type": "WebApplication", "@id": site + "#app", "name": "CocheIA",
+                    "@type": "WebApplication", "@id": site + "#app", "name": "OctanIA",
                     "url": site, "applicationCategory": "UtilitiesApplication",
                     "operatingSystem": "Web", "isAccessibleForFree": True,
                     "inLanguage": "es",
@@ -462,9 +463,9 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
         flags=re.S,
     )
     html = html.replace(
-        "CocheIA se puede instalar como app desde el navegador y abrir sin conexión\n"
+        "OctanIA se puede instalar como app desde el navegador y abrir sin conexión\n"
         "        para ver la última previsión guardada.",
-        "CocheIA se puede instalar como app desde el navegador.",
+        "OctanIA se puede instalar como app desde el navegador.",
     )
     (out / "index.html").write_text(html, encoding="utf-8")
     index.unlink()
@@ -626,7 +627,7 @@ def build_meta(out: Path, forecast_stats: dict, bundle_sizes: dict) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Genera el sitio estático de CocheIA.")
+    ap = argparse.ArgumentParser(description="Genera el sitio estático de OctanIA.")
     ap.add_argument("--out", default=str(ROOT / "dist"), help="Carpeta de salida")
     ap.add_argument("--jobs", type=int, default=6, help="Procesos en paralelo")
     ap.add_argument("--fuels", default=",".join(FUELS), help="Carburantes separados por coma")

@@ -1,4 +1,4 @@
-# Auditoría forense · CocheIA
+# Auditoría forense · OctanIA
 
 Datos: 2026-09-16 a 2026-12-15 (91 días).
 Prueba: últimos días fuera de muestra, con margen igual al plazo entre

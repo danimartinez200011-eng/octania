@@ -1,4 +1,4 @@
-/* Acceso privado del sitio estático de CocheIA.
+/* Acceso privado del sitio estático de OctanIA.
  *
  * Cuando el sitio se genera con clave (window.OCTANIA_LOCKED = true), los
  * datos van cifrados con AES-GCM. La clave viaja en el enlace (#k=...) o se
@@ -180,7 +180,7 @@
     if (resolveReady) { resolveReady(); resolveReady = null; }
   }
 
-  window.CocheIAGate = {
+  window.OctanIAGate = {
     ready,
     decrypt(buf) {
       if (!cryptoKey) return Promise.reject(new Error("bloqueado"));

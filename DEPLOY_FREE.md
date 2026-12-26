@@ -1,6 +1,6 @@
-# Publicar CocheIA gratis: sitio estático privado en GitHub Pages
+# Publicar OctanIA gratis: sitio estático privado en GitHub Pages
 
-Esta es la forma de tener CocheIA en una URL sin pagar hosting, sin claves de API
+Esta es la forma de tener OctanIA en una URL sin pagar hosting, sin claves de API
 y sin que los datos estén abiertos a todo el mundo. El acceso se comparte con un
 enlace que lleva la clave (`#k=...`).
 
@@ -47,7 +47,7 @@ públicos) y el navegador del visitante descifra los resultados con la clave.
 3. En **Settings → Secrets and variables → Actions**, crea el secreto
    `OCTANIA_SITE_KEY` con una clave larga y difícil de adivinar. Sin este secreto
    la compilación falla y no se publica nada sin cifrar.
-4. En la pestaña **Actions**, abre «Publicar CocheIA (sitio estático)» y pulsa
+4. En la pestaña **Actions**, abre «Publicar OctanIA (sitio estático)» y pulsa
    **Run workflow**.
 5. En unos 15–25 minutos el sitio queda en
    `https://<tu-usuario>.github.io/<nombre-del-repo>/`.

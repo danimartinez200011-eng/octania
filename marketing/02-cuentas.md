@@ -1,8 +1,8 @@
 # 2 · Cuentas y perfiles (copiar y pegar)
 
-Tiempo estimado: 10 minutos por red. Usa un correo dedicado (por ejemplo `cocheia.app@gmail.com`)
-para no mezclarlo con tu correo personal. La verificación pide un código que llega al correo o
-al teléfono: ese paso lo tienes que hacer tú.
+Correo de contacto de la marca: `octaniacontacto@gmail.com` (ya puesto en la web y en YouTube).
+TikTok e Instagram no creados todavía: el registro pide un código que llega al correo o al
+teléfono y solo lo puede leer el titular.
 
 La web ya es pública: `https://octania-app.github.io/octania/`. Para la biografía usa los enlaces
 con medición de `05-medicion.md` (añaden `?utm_source=…` delante del `#`).
@@ -10,8 +10,8 @@ con medición de `05-medicion.md` (añaden `?utm_source=…` delante del `#`).
 ## Identidad común
 
 - **Nombre:** CocheIA
-- **Usuario (en las tres redes si está libre):** `cocheia.app`. Si está ocupado: `octania.es` o
-  `octaniaapp`.
+- **Usuario:** YouTube ya es `@cocheia_es` (`https://www.youtube.com/@cocheia_es`). Para TikTok e
+  Instagram, probar `cocheia_es`; si está ocupado, `cocheia.app` o `cocheia.es`.
 - **Foto de perfil:** `assets/avatar-512.png` (icono verde oscuro con aguja y chispa).
 - **Nombre visible:** `CocheIA · ¿Llenar hoy o esperar?`
 - **Web en la biografía:** `https://octania-app.github.io/octania/` (o la variante con UTM de
@@ -81,8 +81,10 @@ El parte de la gasolina en España. ¿Llenar hoy o esperar? Previsión por gasol
 
 ### YouTube Shorts
 
-1. Crea el canal con el nombre y el usuario `@cocheia.app` (o similar). Mismo avatar.
-2. Descripción y enlaces (web) en la sección «Información del canal».
+1. **Hecho:** canal renombrado a **CocheIA**, usuario `@cocheia_es`, correo
+   `octaniacontacto@gmail.com` y 2 Shorts públicos. Mismo avatar verde oscuro.
+2. Pendiente en YouTube Studio: terminar la descripción del canal (quedó cortada en «Es»),
+   añadir el enlace a la web y cambiar el avatar por `app/static/icon-512.png`.
 3. Sube los vídeos como Shorts (formato vertical). Título claro con lo que la gente busca:
    «¿Sube o baja la gasolina? Mira el precio de tu gasolinera», «Gasolineras cerca de mí y más
    baratas».
