@@ -1,6 +1,6 @@
-# CocheIA · kit de lanzamiento en redes
+# OctanIA · kit de lanzamiento en redes
 
-Plan completo para dar a conocer CocheIA de forma orgánica y ganar dinero con anuncios en la web.
+Plan completo para dar a conocer OctanIA de forma orgánica y ganar dinero con anuncios en la web.
 
 ## Estado (25 de diciembre de 2026)
 

@@ -9,11 +9,11 @@ con medición de `05-medicion.md` (añaden `?utm_source=…` delante del `#`).
 
 ## Identidad común
 
-- **Nombre:** CocheIA
-- **Usuario:** YouTube ya es `@cocheia_es` (`https://www.youtube.com/@cocheia_es`). Para TikTok e
-  Instagram, probar `cocheia_es`; si está ocupado, `cocheia.app` o `cocheia.es`.
+- **Nombre:** OctanIA
+- **Usuario:** YouTube ya es `@octania_es` (`https://www.youtube.com/@octania_es`). Para TikTok e
+  Instagram, probar `octania_es`; si está ocupado, `cocheia.app` o `cocheia.es`.
 - **Foto de perfil:** `assets/avatar-512.png` (icono verde oscuro con aguja y chispa).
-- **Nombre visible:** `CocheIA · ¿Llenar hoy o esperar?`
+- **Nombre visible:** `OctanIA · ¿Llenar hoy o esperar?`
 - **Web en la biografía:** `https://octania-app.github.io/octania/` (o la variante con UTM de
   `05-medicion.md`). La app ya no pide clave.
 
@@ -34,12 +34,12 @@ Gratis. Sin registro. España.
 ```
 - Mientras no llegues a 1.000 seguidores: pasa la cuenta a **cuenta de empresa** (gratis,
   Ajustes → Cuenta → Cambiar a cuenta de empresa → categoría «Servicios» o «Educación») para
-  poder añadir el enlace a la web. Si no puedes, deja «busca CocheIA» y un comentario fijado.
+  poder añadir el enlace a la web. Si no puedes, deja «busca OctanIA» y un comentario fijado.
 - Cuando tengas una cuenta de empresa, el enlace va en «Editar perfil → Sitio web».
 
 **YouTube (descripción del canal):**
 ```
-CocheIA te dice, antes de llegar a la gasolinera, cuánto cuesta hoy y cuánto costará mañana
+OctanIA te dice, antes de llegar a la gasolinera, cuánto cuesta hoy y cuánto costará mañana
 y en dos semanas. Precio previsto para cada gasolinera de tu zona, probabilidades de que baje,
 se quede igual o suba, y gasolineras cerca de ti.
 Gratis, sin registro y sin claves. Datos oficiales del Ministerio y un modelo con acierto medido.
@@ -81,7 +81,7 @@ El parte de la gasolina en España. ¿Llenar hoy o esperar? Previsión por gasol
 
 ### YouTube Shorts
 
-1. **Hecho:** canal renombrado a **CocheIA**, usuario `@cocheia_es`, correo
+1. **Hecho:** canal renombrado a **OctanIA**, usuario `@octania_es`, correo
    `octaniacontacto@gmail.com` y 2 Shorts públicos. Mismo avatar verde oscuro.
 2. Pendiente en YouTube Studio: terminar la descripción del canal (quedó cortada en «Es»),
    añadir el enlace a la web y cambiar el avatar por `app/static/icon-512.png`.

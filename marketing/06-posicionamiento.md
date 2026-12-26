@@ -16,7 +16,7 @@
 | Propiedad de **Google Search Console** `https://octania-app.github.io/octania/` verificada con archivo HTML (`googleb1ee19cf2a296f72.html`) | Google conoce el sitio y su propietario |
 | `sitemap.xml` enviado en Search Console (25 dic 2026; Google lo marcó como «No se ha podido obtener» en la primera lectura: reintentar en unos días) | Descubrimiento de las 4 URLs |
 | Inspección de URL de la portada con «Solicitar indexación» (cola prioritaria) | Primera visita de Google antes |
-| Canal de YouTube **CocheIA · @cocheia_es** (`https://www.youtube.com/@cocheia_es`), correo de contacto, 2 Shorts públicos: `https://youtube.com/shorts/QKIWZLNBRaY` y `https://youtube.com/shorts/0knR7vHJQnw` | Búsqueda en YouTube y enlaces externos hacia la web |
+| Canal de YouTube **OctanIA · @octania_es** (`https://www.youtube.com/@octania_es`), correo de contacto, 2 Shorts públicos: `https://youtube.com/shorts/QKIWZLNBRaY` y `https://youtube.com/shorts/0knR7vHJQnw` | Búsqueda en YouTube y enlaces externos hacia la web |
 
 Para reenviar los avisos cuando cambie algo importante:
 
@@ -51,7 +51,7 @@ python scripts/indexnow.py
   historias apuntan a la web, y los enlaces desde redes sociales (TikTok, Instagram, YouTube)
   empujan el posicionamiento.
 - **La competencia es fuerte:** `dieselogasolina.com`, el propio Ministerio y medios de motor.
-  La baza de CocheIA es la previsión por gasolinera y la transparencia (acierto medido). Los
+  La baza de OctanIA es la previsión por gasolinera y la transparencia (acierto medido). Los
   términos realistas por los que pelear primero: «gasolinera más barata [tu provincia]»,
   «precio gasolina mañana», «¿llenar hoy o esperar?», «previsión gasolina España».
 - **Enlaces gratis que ayudan cuando existan las cuentas:** biografía de TikTok, Instagram,

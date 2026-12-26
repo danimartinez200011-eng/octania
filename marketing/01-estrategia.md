@@ -8,7 +8,7 @@
 - **Un solo destino:** la app. La gente tiene que poder entrar desde la bio en dos toques.
 - **Ritmo:** todos los días. Los vídeos los prueba cada vez una audiencia nueva; más intentos,
   más probabilidad de que uno explote.
-- **Verdad siempre:** CocheIA es una estimación. Lo decimos en la app y en los vídeos. Nada de
+- **Verdad siempre:** OctanIA es una estimación. Lo decimos en la app y en los vídeos. Nada de
   «acierta el 100 %». Además de ser honesto, evita que las plataformas retiren publicaciones
   por promesas falsas o asesoramiento financiero engañoso.
 
@@ -55,18 +55,18 @@ Claves que se repiten en todos los análisis de 2026:
 ```
 Vídeo (gancho + app en pantalla + «Link en la bio»)
         │
-        ├── Bio: enlace a CocheIA + nombre fácil de buscar
+        ├── Bio: enlace a OctanIA + nombre fácil de buscar
         ├── Comentario fijado: enlace y «¿en qué provincia lo quieres?»
         └── Historias con enlace (Instagram) / respuestas a comentarios
         │
         ▼
-CocheIA: portada clara, sin registro, sin fricción
+OctanIA: portada clara, sin registro, sin fricción
         │
         └── Compartir ficha («mándale esto a tu padre/madre»: «Espera si puedes»)
 ```
 
 - **TikTok:** el enlace de la biografía sólo se puede poner con 1.000 seguidores o con cuenta
-  de empresa verificada (gratis). Mientras tanto: nombre exacto «CocheIA» en la biografía,
+  de empresa verificada (gratis). Mientras tanto: nombre exacto «OctanIA» en la biografía,
   comentario fijado con el enlace y «link en el comentario fijado».
 - **Instagram:** el enlace en la biografía va desde el primer día.
 - **YouTube Shorts:** enlace en la descripción y en el canal.
@@ -102,7 +102,7 @@ guarda fuerzas para Semana Santa y verano.
 - **Contenido de IA.** Los vídeos son animación con pantallas reales de la app y música generada.
   No imitan personas reales ni escenas realistas; aun así, es buena idea marcar la etiqueta de
   contenido de IA cuando la plataforma lo permita. No cuesta alcance.
-- **Derechos.** Las pantallas son de CocheIA. No se usa música comercial fuera de las
+- **Derechos.** Las pantallas son de OctanIA. No se usa música comercial fuera de las
   bibliotecas de cada red ni imágenes de terceros sin permiso. La música de los vídeos es
   generada para este proyecto.
 - **Sin marcas ajenas en el encuadre** que parezcan patrocinio.
@@ -117,5 +117,5 @@ guarda fuerzas para Semana Santa y verano.
   visualizaciones. Se publica a diario para tener más boletos.
 - **Datos en vivo.** Si un día la fuente oficial falla, no se inventa la cifra: se dice.
 - **Estacionalidad.** Tras las fiestas baja el consumo de contenido y la atención.
-- **Copias.** Si un formato funciona, saldrán imitadores. La ventaja de CocheIA es el modelo
+- **Copias.** Si un formato funciona, saldrán imitadores. La ventaja de OctanIA es el modelo
   por gasolinera y la transparencia (acierto medido, «se queda igual» cuando corresponde).

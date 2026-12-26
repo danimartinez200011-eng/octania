@@ -8,7 +8,7 @@
 | Guardados y compartidos | Reels, TikTok | La señal más valiosa: alguien lo guarda para usarlo o lo manda a un amigo. |
 | Comentarios y preguntas | Todas | Ideas para los siguientes vídeos. |
 | Visitas al perfil | Todas | Si el vídeo da curiosidad por ver quién está detrás. |
-| Clics en el enlace | Instagram (si tiene), YouTube, o contador web | Cuánta gente llega de verdad a CocheIA. |
+| Clics en el enlace | Instagram (si tiene), YouTube, o contador web | Cuánta gente llega de verdad a OctanIA. |
 | Reproducciones | Todas | Importa menos de lo que parece: una cuenta nueva puede tener 200 vistas y estar funcionando bien. |
 | Seguidores | Todas | Consecuencia de lo anterior; no es el objetivo en sí. |
 

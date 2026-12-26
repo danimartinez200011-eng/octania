@@ -8,7 +8,7 @@ cifra vieja. Los dos primeros ya están grabados y exportados en su versión fin
 En `assets/` tienes además primeros planos reales (07-hoy, 08-futuro, 09-reco) para hacer
 los cortes con zoom de los próximos vídeos.
 
-Cierre común de todos: **[CocheIA · Gratis · Sin registro · Link en la bio]** y, pequeño abajo,
+Cierre común de todos: **[OctanIA · Gratis · Sin registro · Link en la bio]** y, pequeño abajo,
 **[Estimación con margen de error. No es asesoramiento financiero.]**
 
 Hashtags base (4–8, no más): `#gasolina #gasolineras #diésel #coche #conductores #ahorro #preciogasolina #España`.
@@ -73,7 +73,7 @@ que la gente busca: «precio gasolina», «gasolinera barata», «gasolineras ce
 ## Guion 6 · Mi cuñado dice que sube el viernes
 
 - 0–2 s: **[Mi cuñado: «la gasolina sube el viernes, llénalo ya».]**
-- 2–7 s: **[CocheIA: «en 14 días, se queda igual»]** (captura de la previsión y su banda)
+- 2–7 s: **[OctanIA: «en 14 días, se queda igual»]** (captura de la previsión y su banda)
 - 7–13 s: «Spoiler: no siempre gana el cuñado. Pero tampoco la app: es una estimación, no una bola de cristal.»
 - 13–18 s: **[Cuando no ve cambio, lo dice: se queda igual]** · cierre común.
 
@@ -137,7 +137,7 @@ arriba y la app respondiendo. Ejemplos:
 ## Guion 13 · Se instala sin tienda de apps
 
 - 0–2 s: **[Esto no es una app de la tienda.]**
-- 2–8 s: «Es CocheIA. Se abre en el navegador y se instala en tu móvil con “Instalar app”.» (captura del botón en móvil y del icono en la pantalla de inicio)
+- 2–8 s: «Es OctanIA. Se abre en el navegador y se instala en tu móvil con “Instalar app”.» (captura del botón en móvil y del icono en la pantalla de inicio)
 - 8–14 s: «Sin registro, sin descargas raras y gratis.»
 - 14–18 s: cierre común.
 
@@ -219,7 +219,7 @@ El mismo vídeo va a TikTok, Reel y Shorts; cambia el texto según `02-cuentas.m
 | 27 | Guion 12 con pantalla completa | — |
 | 28 | **Revisión semanal 4** | Preparar la solicitud de AdSense si la web ya es pública |
 | 29 | Guion 15 o «lo que más me preguntáis» | — |
-| 30 | Recopilación: «30 días de CocheIA, esto es lo que más os ha gustado» | Revisar y decidir el plan del mes 2 |
+| 30 | Recopilación: «30 días de OctanIA, esto es lo que más os ha gustado» | Revisar y decidir el plan del mes 2 |
 
 ## Cómo escribir los textos (regla de tres)
 
