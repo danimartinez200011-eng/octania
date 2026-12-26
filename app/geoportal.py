@@ -26,7 +26,7 @@ from io import BytesIO
 from .config import CCAA, PROVINCES
 from .sources import MINISTRY_KEYS
 
-UA = {"User-Agent": "Oraculitro/1.0 (proyecto personal, datos publicos MITECO)"}
+UA = {"User-Agent": "CocheIA/1.0 (proyecto personal, datos publicos MITECO)"}
 XLS_URL = "https://geoportalgasolineras.es/resources/files/preciosEESS_es.xls"
 META_URL = "https://geoportalgasolineras.es/rest/busquedaEstaciones"
 

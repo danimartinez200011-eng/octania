@@ -28,7 +28,7 @@ from . import brands
 from .config import DATA
 from .sources import MINISTRY_KEYS  # solo constantes, sin ciclo
 
-UA = {"User-Agent": "Oraculitro/1.0 (proyecto personal, datos publicos MITECO)"}
+UA = {"User-Agent": "CocheIA/1.0 (proyecto personal, datos publicos MITECO)"}
 HIST_URL = ("https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/"
             "PreciosCarburantes/EstacionesTerrestresHist/{}")
 HIST_DIR = DATA / "hist"

@@ -16,7 +16,7 @@ from . import sources
 
 YAHOO_URL = ("https://query1.finance.yahoo.com/v8/finance/chart/"
              "{symbol}?range=5d&interval=1d")
-UA = {"User-Agent": "Mozilla/5.0 (compatible; Oraculitro/1.0)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; CocheIA/1.0)"}
 TTL = 300  # segundos: el mercado se refresca cada 5 minutos
 _CACHE: dict = {"at": 0.0, "data": None}
 

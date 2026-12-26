@@ -1,4 +1,4 @@
-"""Genera los iconos PNG de la app instalable a partir de la marca de Oraculitro.
+"""Genera los iconos PNG de la app instalable a partir de la marca de CocheIA.
 
 Uso:
     python -m scripts.make_icons

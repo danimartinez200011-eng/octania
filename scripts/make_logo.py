@@ -1,4 +1,4 @@
-"""Genera el logotipo completo de Oraculitro en SVG (emblema + nombre en trazados).
+"""Genera el logotipo completo de CocheIA en SVG (emblema + nombre en trazados).
 
 Uso (solo hace falta al cambiar la marca):
     pip install fonttools brotli
@@ -6,7 +6,7 @@ Uso (solo hace falta al cambiar la marca):
 
 Toma las fuentes autoalojadas de `app/static/fonts/`, convierte el texto a
 trazados para que el SVG se vea igual en cualquier sitio y escribe
-`app/static/logo-oraculitro.svg`. No es necesario para servir la app.
+`app/static/logo-cocheia.svg`. No es necesario para servir la app.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 STATIC = Path(__file__).resolve().parent.parent / "app" / "static"
 FONTS = STATIC / "fonts"
-OUT = STATIC / "logo-oraculitro.svg"
+OUT = STATIC / "logo-cocheia.svg"
 
 INK = "#11241D"
 LIME = "#D8FF3E"
@@ -86,17 +86,16 @@ def main() -> None:
     base_y = 99.0
     x0 = 154.0
 
-    size_ia = 112.0
-    d_octan, w_octan = _text_path(bold, "Oracu", size_name, tracking=-3.4)
-    x_ia = x0 + w_octan + 10.0
-    d_ia, w_ia = _text_path(italic, "litro", size_ia, tracking=-2.0)
+    d_octan, w_octan = _text_path(bold, "Coche", size_name, tracking=-3.4)
+    x_ia = x0 + w_octan + 15.0
+    d_ia, w_ia = _text_path(italic, "IA", size_ia, tracking=-2.0)
     total_w = x_ia + w_ia + 14.0
 
     pad = 4.0
     w, h = 132.0, 140.0
     vb_w = total_w + 12.0
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vb_w:.1f} {h:.0f}" role="img" aria-label="Oraculitro">
-  <title>Oraculitro · gasolina con vista al futuro</title>
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vb_w:.1f} {h:.0f}" role="img" aria-label="CocheIA">
+  <title>CocheIA · gasolina con vista al futuro</title>
 {_emblem(pad, pad, w)}
   <g transform="translate(0 {base_y:.1f})">
     <g transform="translate({x0:.2f} 0)"><path d="{d_octan}" fill="{INK}"/></g>

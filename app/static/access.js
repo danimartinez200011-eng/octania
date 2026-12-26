@@ -1,4 +1,4 @@
-/* Acceso privado del sitio estático de Oraculitro.
+/* Acceso privado del sitio estático de CocheIA.
  *
  * Cuando el sitio se genera con clave (window.OCTANIA_LOCKED = true), los
  * datos van cifrados con AES-GCM. La clave viaja en el enlace (#k=...) o se
@@ -65,7 +65,7 @@
         <div class="gate-brand">
           ${GATE_MARK}
           <div>
-            <span class="gate-word">Oracu<span>litro</span></span>
+            <span class="gate-word">Coche<span>IA</span></span>
             <span class="gate-sub">gasolina con vista al futuro</span>
           </div>
         </div>
@@ -180,7 +180,7 @@
     if (resolveReady) { resolveReady(); resolveReady = null; }
   }
 
-  window.OraculitroGate = {
+  window.CocheIAGate = {
     ready,
     decrypt(buf) {
       if (!cryptoKey) return Promise.reject(new Error("bloqueado"));

@@ -1,4 +1,4 @@
-/* Oraculitro · service worker
+/* CocheIA · service worker
    Guarda la interfaz (HTML, CSS, JS e iconos) para poder instalar la app y
    abrirla sin conexión. Las previsiones se piden siempre a la red y no se
    guardan aquí: nunca se enseña una previsión vieja como si fuera de ahora.
@@ -27,7 +27,7 @@ const SHELL = [
   BASE + "static/fonts/dmmono-500.woff2",
   BASE + "manifest.webmanifest",
   BASE + "static/icon.svg",
-  BASE + "static/logo-oraculitro.svg",
+  BASE + "static/logo-cocheia.svg",
   BASE + "static/favicon.ico",
   BASE + "static/favicon-48.png",
   BASE + "static/icon-192.png",
