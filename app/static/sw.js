@@ -1,4 +1,4 @@
-/* OctanIA · service worker
+/* Oraculitro · service worker
    Guarda la interfaz (HTML, CSS, JS e iconos) para poder instalar la app y
    abrirla sin conexión. Las previsiones se piden siempre a la red y no se
    guardan aquí: nunca se enseña una previsión vieja como si fuera de ahora.
@@ -7,7 +7,7 @@
    en la raíz (servidor local) que en una subcarpeta como /octania/ de
    GitHub Pages. */
 const BASE = new URL("./", self.location.href).href;
-const VERSION = "octania-v14";
+const VERSION = "octania-v15";
 const SHELL = [
   BASE,
   BASE + "static/styles.css",
@@ -27,7 +27,9 @@ const SHELL = [
   BASE + "static/fonts/dmmono-500.woff2",
   BASE + "manifest.webmanifest",
   BASE + "static/icon.svg",
-  BASE + "static/logo-octania.svg",
+  BASE + "static/logo-oraculitro.svg",
+  BASE + "static/favicon.ico",
+  BASE + "static/favicon-48.png",
   BASE + "static/icon-192.png",
   BASE + "static/icon-512.png",
   BASE + "static/icon-maskable-512.png",

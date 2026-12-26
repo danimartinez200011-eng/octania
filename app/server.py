@@ -67,7 +67,7 @@ async def lifespan(_app):
         service._SCHEDULER["enabled"] = False
 
 
-app = FastAPI(title="OctanIA", docs_url="/api/docs", redoc_url=None, lifespan=lifespan)
+app = FastAPI(title="Oraculitro", docs_url="/api/docs", redoc_url=None, lifespan=lifespan)
 # El frontend se puede servir desde otro dominio (por ejemplo GitHub Pages).
 # La API es pública y de solo lectura; se puede limitar con OCTANIA_CORS_ORIGINS
 # (lista separada por comas). El panel de refresco no se abre a otros orígenes.

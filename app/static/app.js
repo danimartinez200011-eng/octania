@@ -743,7 +743,7 @@ async function shareStation(d) {
   if (state.horizon !== 14) q.set("plazo", String(state.horizon));
   q.set("estacion", d.station.id);
   url.search = q.toString();
-  const title = `${d.station.rotulo || "Gasolinera"} · ${d.label} · OctanIA`;
+  const title = `${d.station.rotulo || "Gasolinera"} · ${d.label} · Oraculitro`;
   const probs = d.station.prob_up != null
     ? ` Probabilidad: baja ${Math.round(d.station.prob_down)} %, igual ${Math.round(d.station.prob_stay)} %, sube ${Math.round(d.station.prob_up)} %.` : "";
   const htxt = d.horizon === 1 ? "mañana" : (HLABEL[d.horizon] || `en ${d.horizon} días`).toLowerCase();

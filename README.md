@@ -1,4 +1,4 @@
-# OctanIA
+# Oraculitro
 
 Previsión del precio medio de la gasolina y el diésel en España a **1, 2, 3, 7 y 14 días**.
 Gratis, sin registro, sin claves de API y sin base de datos externa.
@@ -14,7 +14,7 @@ GitHub Pages)» más abajo.
 > gasolinera.
 
 - Interfaz web con identidad propia («aguja y chispa»): **tema de día y de noche**, tarjetas grandes, números protagonistas, tipografía editorial serena (Instrument Serif, Instrument Sans y DM Mono, autoalojadas con licencia OFL), cinta de mercado, estado de frescura de los datos y ficha por gasolinera en `http://127.0.0.1:8077`
-- **Marca OctanIA**: emblema de una «O» con aguja de medidor y chispa, logotipo completo en `app/static/logo-octania.svg` y juego de iconos (SVG y PNG 192, 512, maskable y Apple)
+- **Marca Oraculitro**: emblema de una «O» con aguja de medidor y chispa, logotipo completo en `app/static/logo-octania.svg` y juego de iconos (SVG y PNG 192, 512, maskable y Apple)
 - **App instalable (PWA)** con manifiesto, iconos y service worker: se puede añadir a la pantalla de inicio y abrir sin conexión con la última previsión guardada
 - **Mapa de gasolineras** (Leaflet y OpenStreetMap, sin claves y copiado dentro de la app): puntos de la zona coloreados de verde (más barata) a rojo (más cara); al tocar uno se ve su precio, su precio esperado y sus probabilidades, y se abre su ficha. La ficha incluye un mapa de la estación con sus competidoras cercanas y un botón «Cómo llegar» (Google Maps)
 - **Gasolineras cerca de mí**: con la ubicación del navegador (geolocalización) ordena las 25 más cercanas por distancia, con su rumbo, precio de hoy, precio esperado y probabilidades, y las marca en el mapa junto a tu posición. La geolocalización exige HTTPS o `localhost`

@@ -1,4 +1,4 @@
-name: Publicar OctanIA (sitio estático)
+name: Publicar Oraculitro (sitio estático)
 
 # Genera el sitio estático con datos frescos y lo publica en GitHub Pages.
 # Se ejecuta solo cada 4 horas y también a mano desde la pestaña "Actions".

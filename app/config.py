@@ -1,4 +1,4 @@
-"""Configuración central del proyecto OctanIA."""
+"""Configuración central del proyecto Oraculitro."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

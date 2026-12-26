@@ -1,4 +1,4 @@
-/* Modo estático de OctanIA (GitHub Pages y similares).
+/* Modo estático de Oraculitro (GitHub Pages y similares).
  *
  * Cuando la página se genera con `scripts/build_static.py`, se define
  * window.OCTANIA_STATIC = true y este archivo intercepta las llamadas a /api/*:
@@ -37,11 +37,11 @@
   }
 
   async function fetchLocked(rel) {
-    if (!window.OctaniaGate) throw httpError(503, "No se pudo abrir el acceso privado.");
-    await window.OctaniaGate.ready;
+    if (!window.OraculitroGate) throw httpError(503, "No se pudo abrir el acceso privado.");
+    await window.OraculitroGate.ready;
     const r = await origFetch(DATA + rel + ".enc");
     if (!r.ok) throw httpError(r.status, r.status === 404 ? "sin datos" : "HTTP " + r.status);
-    const plain = await window.OctaniaGate.decrypt(await r.arrayBuffer());
+    const plain = await window.OraculitroGate.decrypt(await r.arrayBuffer());
     return JSON.parse(new TextDecoder().decode(plain));
   }
 

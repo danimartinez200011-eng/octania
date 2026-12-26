@@ -1,4 +1,4 @@
-"""Genera los iconos PNG de la app instalable a partir de la marca de OctanIA.
+"""Genera los iconos PNG de la app instalable a partir de la marca de Oraculitro.
 
 Uso:
     python -m scripts.make_icons
@@ -108,10 +108,18 @@ def main() -> None:
         ("icon-512.png", 512, False),
         ("icon-maskable-512.png", 512, True),
         ("apple-touch-icon.png", 180, False),
+        # Favicon para buscadores (Google pide PNG cuadrado, múltiplo de 48 px)
+        ("favicon-48.png", 48, False),
+        ("favicon-96.png", 96, False),
+        ("favicon-144.png", 144, False),
     ]
     for name, size, maskable in targets:
         _icon(size, maskable).save(STATIC / name, format="PNG", optimize=True)
         print("escrito", STATIC / name)
+    # favicon.ico multi-tamaño (16, 32, 48) en la raíz del sitio
+    ico = _icon(48, False)
+    ico.save(STATIC / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+    print("escrito", STATIC / "favicon.ico")
 
 
 if __name__ == "__main__":

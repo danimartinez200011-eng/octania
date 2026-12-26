@@ -21,7 +21,7 @@ from pathlib import Path
 
 from .config import CACHE_HOURS, CCAA, DATA, FUELS, NEWS_MAX_AGE_H, PROVINCES
 
-UA = {"User-Agent": "OctanIA/1.0 (proyecto personal, datos publicos MITECO)"}
+UA = {"User-Agent": "Oraculitro/1.0 (proyecto personal, datos publicos MITECO)"}
 SERIE_URL = "https://puntomuerto.es/api/gasolineras/serie"
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 
