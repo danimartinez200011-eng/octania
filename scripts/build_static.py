@@ -374,7 +374,6 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
                     "logo": {"@type": "ImageObject",
                              "url": site + "static/icon-512.png",
                              "width": 512, "height": 512},
-                    "sameAs": ["https://www.youtube.com/@oraculitro"],
                 },
                 {
                     "@type": "WebSite", "@id": site + "#web", "name": "Oraculitro",
